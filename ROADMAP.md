@@ -1,14 +1,18 @@
 # jcheng-mobile roadmap
 
-> Status: **v0.1.0** as of 2026-11-25. The capability contract and offline
-> stack are complete; static hardware bring-up is partially verified; motion
-> has not started.
+> Status: **v0.1.0** as of 2026-11-30. The capability contract and offline
+> stack are complete; the pin moved to `jcheng-interfaces` v0.3.0 and CI now
+> includes a Jazzy host build (2026-11-28/29). Static hardware bring-up is
+> partially verified; motion has not started.
 
 ## Current state
 
 | Item | State | Evidence |
 |---|---|---|
 | Contract-compliant skeleton and manifest | Complete (2026-11-24) | `capability.yaml`; `tests/test_contract.py` |
+| Contract pin `jcheng-interfaces` `>=0.3,<0.4` | Complete (2026-11-29) | `capability.yaml`; `tests/test_contract.py` |
+| Jazzy host build and Python 3.10/3.12 CI | Complete (2026-11-28) | `.github/workflows/ci.yml` |
+| Lease-gated intent channel on `main` | Complete, offline/static (2026-11-27) | `jcheng_mobile_bringup/intent_node.py`; `tests/test_intent*.py` |
 | No-hardware boundary scan | Complete | `tests/test_no_hardware.py` |
 | ICP odometry, SLAM and Nav2 configuration | Complete, offline | `ros2_ws/src/jcheng_mobile_bringup/` |
 | Build, xacro and launch description | Complete, offline | 2026-11-24 validation |
@@ -23,7 +27,7 @@
 | Milestone | Scope | State | Exit criterion | Evidence |
 |---|---|---|---|---|
 | M0 | Contract-compliant skeleton | Complete (2026-11-24) | Contract and no-hardware tests pass | `tests/` |
-| M1 | Offline build and configuration | Complete (2026-11-24) | `colcon build`, `xacro`, launch description pass | CI `mobile-ci` |
+| M1 | Offline build and configuration | Complete (2026-11-24); Jazzy host build added 2026-11-28 | `colcon build`, `xacro`, launch description pass | CI `mobile-ci` (`mobile-gate` job) |
 | M2 | Hardware input validation | In progress: static `/scan` pass; mount pose pending | `/scan` at 10 Hz, calibrated mount pose, no duplicate TF | `evidence/20261125_static_bringup/README.md` |
 | M3 | Mapping and localization on hardware | In progress: static `/odom` + `/map` pass; motion/drift unverified | `/odom` and `/map` update; map matches the room | `evidence/20261125_static_bringup/README.md` |
 | M4 | Supervised navigation through the system boundary | Not started | Lease, deadman, e-stop and base limits enforced; supervised run | — |
@@ -50,7 +54,7 @@
 
 ## Dependencies
 
-- `jcheng-interfaces` `>=0.2,<0.3`, contract hash
-  `sha256:afca22a42f7163e0351d185d5a8577b0b51f2f3da4b92278f161a4a7d2c35b1c`.
+- `jcheng-interfaces` `>=0.3,<0.4`, contract hash
+  `sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358`.
 - `jcheng-system` `>=0.1,<0.2` for the lease, deadman and base authority.
 - Every hardware run requires separate, explicit operator authorization.

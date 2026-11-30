@@ -12,12 +12,13 @@ contract:
   contract_hash: "sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358"
   system_api: ">=0.1,<0.2"
 safety:
-  # The pinned contract (interfaces v0.2.0, hash afca22…) has no
-  # `intent_source` class. jcheng-interfaces main adds it for an untagged
-  # v0.3.0; until that tag is released and the pin moves, this manifest keeps
-  # `motion_source`, but must be read as *intent only*: no ExecuteMotion, no
-  # device, no motor, no motion authority. Reclassify to `intent_source` when
-  # v0.3.0 is released and the ecosystem lock is updated.
+  # The pinned contract (interfaces v0.3.0, hash 8bc92d…) and its tagged
+  # `capability-manifest.v1` schema have no `intent_source` class. The enum is
+  # added on jcheng-interfaces `main` after the tag; until a tag with the enum
+  # is released and the pin moves, this manifest keeps `motion_source`, but
+  # must be read as *intent only*: no ExecuteMotion, no device, no motor, no
+  # motion authority. Reclassify to `intent_source` when such a tag exists and
+  # the ecosystem lock is updated.
   class: motion_source
   scopes: [base]
   requires_lease: true

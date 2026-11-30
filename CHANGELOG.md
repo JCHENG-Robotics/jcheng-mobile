@@ -8,6 +8,11 @@ All notable changes to this project are documented here. Format based on
 
 ### Changed
 
+- Moved the capability pin to `jcheng-interfaces` `>=0.3,<0.4` with contract
+  hash `sha256:8bc92d…` (2026-11-29). `safety.class` stays `motion_source`
+  because the tagged v0.3.0 `capability-manifest.v1` schema has no
+  `intent_source` value; that enum lands on interfaces `main` after the tag,
+  so reclassification remains pending a new tag. No code or runtime change.
 - CI now runs a Jazzy host build alongside the Humble robot-target build, and
   the contract tests run on Python 3.10 and 3.12. The Pi 5 target remains
   Humble, so the Nav2 parameter set is still the Humble 1.1.20 set; Jazzy Nav2
@@ -19,10 +24,11 @@ All notable changes to this project are documented here. Format based on
   internal `/jcheng/nav2/cmd_vel`, so the smoother chain is preserved and no
   raw velocity topic leaves the launch.
 - The capability now publishes bounded intent on `/jcheng/intent/base`
-  (domain 42) instead of `/cmd_vel`. `capability.yaml` keeps
+  (domain 42) instead of `/cmd_vel`. The lease-gated intent channel was ported
+  onto `main` on 2026-11-27. `capability.yaml` keeps
   `safety.class: motion_source` because the pinned interfaces contract has no
   `intent_source`; the comment records that this is an intent-only over-claim
-  to reclassify after v0.3.0 is tagged.
+  to reclassify after a tag that includes the enum is released.
 - `mobile_nav.launch.py` sets `ROS_DOMAIN_ID=42` for every child process,
   declares `domain` (default 42) and aborts on any other value. Domain
   isolation is documented as necessary, not as a safety proof.
