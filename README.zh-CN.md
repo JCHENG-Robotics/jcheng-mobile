@@ -2,7 +2,9 @@
 
 **简体中文** | [English](README.md)
 
-> **状态：实验性 / 静态接入部分验证（2026-11-25）；运动未验证。** 本仓库是 JCHENG 生态的 L3 移动底盘能力。
+> **状态：实验性 / 静态接入部分验证（2026-11-25）；运动未验证。契约 pin 已迁移到
+> `jcheng-interfaces` v0.3.0，Jazzy 主机构建已加入 CI（2026-11-28/29），但自
+> 2026-11-25 起没有新的硬件运行。** 本仓库是 JCHENG 生态的 L3 移动底盘能力。
 > 它消费 2D 激光扫描，估计真实激光里程计、建图并发布底盘意图。它**不**打开设备、
 > 不驱动电机、不伪造里程计。
 > 本文为英文主文档的中文对照；如有歧义，以英文版为准。
@@ -14,7 +16,7 @@
 | 层 | L3 能力（`capability.yaml`：`hardware_access: none`） |
 | 输入 | `/scan`（LSLIDAR M10，10 Hz，frame `laser_link`），来自系统/硬件层 |
 | 输出 | `/jcheng/intent/base`（带租约的底盘意图，JSON 信封）、`/odom`（RTAB-Map ICP 激光里程计）、`/map`（slam_toolbox）、`/tf` |
-| 运动授权 | 意图源（在 interfaces v0.3.0 前声明为 `motion_source`），scope `base`，需要租约；系统侧新鲜度 200 ms / deadman 300 ms（暂定），liveness 仅限同主机 |
+| 运动授权 | 意图源（声明为 `motion_source`：v0.3.0 schema 仍无 `intent_source` 枚举，该值在 tag 之后才进入 interfaces `main`），scope `base`，需要租约；系统侧新鲜度 200 ms / deadman 300 ms（暂定），liveness 仅限同主机 |
 | 不在范围 | M10 串口/设备驱动、电机桥、急停、轮式里程计（底盘没有编码器） |
 | 禁止 | `/cmd_vel`、电机驱动话题、伪造里程计、`/dev/*`、串口/CAN/GPIO 访问 |
 
@@ -25,7 +27,8 @@
 
 `/jcheng/intent/base` 是临时、**test-only** 信封，不是 `jcheng-interfaces`
 契约；在 `base-intent-and-lease-holder` 提案被接受并打 tag 之前，它一直只是临时格式。
-其 `stamp_ns` 是移动端主机在接收时的 `time.monotonic_ns()`：系统侧只有与移动端
+带租约的 intent 通道已于 2026-11-27 移植到 `main`，能力 pin 于 2026-11-29 迁移到
+interfaces v0.3.0；两者都不改变该信封的状态。其 `stamp_ns` 是移动端主机在接收时的 `time.monotonic_ns()`：系统侧只有与移动端
 **运行在同一主机**时，才能用它自己的单调时钟与之比较。系统侧已实现的值为
 200 ms 新鲜度与 300 ms deadman，均为暂定值；域 42 守卫与 Nav2 重映射仍属静态
 事实、未在硬件上验证。
@@ -54,8 +57,9 @@ jcheng-mobile/
 
 ## 依赖
 
-- 运行目标：ROS 2 Humble（ArmPi Ultra Pi 5 厂商容器）。主机构建与 CI 同时
-  验证 ROS 2 Jazzy；Jazzy Nav2 参数集尚未在实机验证。
+- 运行目标：ROS 2 Humble（ArmPi Ultra Pi 5 厂商容器）。CI 同时构建 ROS 2 Jazzy
+  主机路径（2026-11-28 加入），并在 Python 3.10 与 3.12 上运行契约测试；
+  Jazzy Nav2 参数集尚未在实机验证。
 - 目标环境安装 `ros-humble-nav2-bringup`、`ros-humble-nav2-mppi-controller`、
   `ros-humble-slam-toolbox`、`ros-humble-rtabmap-odom`。
 - 由系统/硬件层拥有的 `/scan` 发布者。M10 驱动不属于本仓库。
@@ -98,6 +102,9 @@ python3 -m pytest -q tests
 
 ## 验证状态
 
+- 契约 pin：`jcheng-interfaces` `>=0.3,<0.4`（哈希 `8bc92d…`）于 2026-11-29 采纳；
+  无运行时行为变化。`safety.class` 仍为 `motion_source`，因为已打 tag 的 v0.3.0
+  schema 没有 `intent_source` 值。
 - 离线：YAML 解析、`py_compile`、`colcon build`、`xacro` 展开、launch 描述生成，
   以及 M10 驱动参数交叉检查（在前身台架包中），于 2026-11-24 通过。
 - **静态接入部分验证（2026-11-25，Pi 5 Humble，无运动）：** M10 `/scan` 10 Hz、
