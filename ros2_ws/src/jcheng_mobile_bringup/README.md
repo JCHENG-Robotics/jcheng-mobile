@@ -1,6 +1,6 @@
 # jcheng_mobile_bringup
 
-ROS 2 Humble bringup for the `jcheng-mobile` capability. It consumes `/scan`
+ROS 2 Jazzy bringup for the `jcheng-mobile` capability. It consumes `/scan`
 and produces real laser odometry, a map and a lease-gated base intent
 envelope. Nav2 velocity is remapped off `/cmd_vel`; the package does **not**
 start the M10 driver, the vendor mecanum node, or any fake odometry.

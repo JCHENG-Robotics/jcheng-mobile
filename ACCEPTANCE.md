@@ -1,9 +1,10 @@
 # Acceptance report — jcheng-mobile
 
-> Status: **partially verified (static)** as of 2026-11-30 for v0.1.0 with the
-> `jcheng-interfaces` v0.3.0 pin. The last hardware run remains 2026-11-25;
-> the 2026-11-27 intent port and the 2026-11-28/29 CI/contract changes have
-> not been re-run on the robot.
+> Status: **partially verified (static)** as of 2026-12-02 for v0.2.0 with the
+> `jcheng-interfaces` v0.8.0 pin, `safety.class: intent_source` and a Jazzy
+> baseline. The last hardware run remains 2026-11-25; the 2026-11-27 intent
+> port, the contract re-pin and the distro baseline change have not been
+> re-run on the robot.
 > Operator: JerichoCheng. Reviewer: pending.
 > Scope: the capability contract, the no-hardware boundary, the offline build,
 > the launch/URDF configuration, and the 2026-11-25 static hardware bring-up
@@ -18,8 +19,7 @@
 |---|---|---|---|---|
 | Contract tests | `python3 -m pytest -q tests` | L0 | pass (50 tests, 2026-11-30) | `tests/test_contract.py` |
 | No-hardware scan | `python3 -m pytest -q tests/test_no_hardware.py` | L0 | pass | `tests/test_no_hardware.py` |
-| ROS build (Jazzy host) | `colcon build --packages-select jcheng_mobile_bringup` | L0 | CI job added 2026-11-28; result not re-verified in this sync | `.github/workflows/ci.yml` |
-| ROS build (Humble robot) | `colcon build --packages-select jcheng_mobile_bringup` | L0 | pass | CI `mobile-ci` |
+| ROS build (Jazzy) | `colcon build --packages-select jcheng_mobile_bringup` | L0 | local Jazzy build 2026-12-02; CI job is now Jazzy-only | `.github/workflows/ci.yml` |
 | URDF expansion | `xacro .../jcheng_mobile.urdf.xacro` | L0 | pass | CI `mobile-ci` |
 | Launch description | `ros2 launch ... --show-args` | L0 | pass | 2026-11-24 offline check |
 | M10 driver parameter cross-check | bench package check | L0 | pass | `jcheng-mobile-bench` (predecessor bench) |
@@ -32,7 +32,7 @@
 | Claim | Level | Evidence |
 |---|---|---|
 | The manifest declares layer L3, `hardware_access: none`, scope `base`, lease and a deadman bound; the implemented system-side freshness is 200 ms and the deadman 300 ms, both provisional, and the stamp comparison is same-host only | L0 | `capability.yaml`; `test_contract.py` |
-| The contract hash matches interfaces v0.3.0 (`sha256:8bc92d…`) | L0 | `capability.yaml`; `test_contract.py` |
+| The contract hash matches interfaces v0.8.0 (`sha256:bbaf1edc…`) and the class is `intent_source` | L0 | `capability.yaml`; `test_contract.py` |
 | Intent mapping, lease rejection, freshness and limits are covered without ROS (intent ported 2026-11-27) | L0 | `tests/test_intent.py`; `tests/test_intent_node.py` |
 | No device path, serial/CAN/GPIO access, motor topic or fabricated odometry exists in the package | L0 | `test_no_hardware.py` |
 | The package builds and the URDF expands | L0 | CI `mobile-ci` |
@@ -50,7 +50,7 @@
 | `/map` correctness | Not measured | An unknown or empty map must be treated as no-go |
 | Lease, deadman and base limits at runtime | No system-layer integration run | `/jcheng/intent/base` is unproven as intent |
 | Intent channel on the robot | 2026-11-25 static evidence predates the 2026-11-27 intent port; no re-run | The `/cmd_vel` removal and lease gate are static-only |
-| Jazzy host build and Nav2 parameters | CI job added 2026-11-28; not built or validated on hardware here | Jazzy Nav2 behaviour is unknown; the Pi 5 target is Humble |
+| Jazzy Nav2 parameters | The build is Jazzy, but the parameter values were tuned on Humble Nav2 1.1.20 and have not been validated on Jazzy hardware | Jazzy Nav2 behaviour is unknown |
 | Same-host liveness (200 ms freshness / 300 ms deadman) | System values are provisional; no integration run | A cross-host deployment would compare unrelated monotonic clocks |
 | Physical e-stop and motor bridge | Outside this repository | No safety-rated stop |
 
@@ -65,13 +65,13 @@
   attempt.
 - The 2026-11-25 static run used the placeholder LiDAR pose; the reported
   `/odom` and `/map` results validate the graph, not accuracy.
-- The 2026-11-25 run predates the 2026-11-27 intent port and the 2026-11-29
-  v0.3.0 contract pin; those changes are covered by offline tests only.
-- `safety.class` is still `motion_source` because the tagged interfaces v0.3.0
-  schema has no `intent_source`; it must be read as intent-only until a tag
-  with the enum exists and the manifest is reclassified.
-- The M10 driver, Nav2 1.1.20 and `diagnostic_updater` 4.0.7 are installed in
-  the stateful robot container; they are not part of this repository.
+- The 2026-11-25 run predates the 2026-11-27 intent port, the 2026-12-02
+  v0.8.0 contract re-pin and the Jazzy baseline; those changes are covered by
+  offline tests only.
+- `safety.class: intent_source` is an admission classification, not motion
+  authority: the system lease, deadman, limits and stop latch still decide.
+- The M10 driver, Nav2 1.3 (Jazzy) and `diagnostic_updater` are installed in
+  the target environment; they are not part of this repository.
 - The static run measured host load ~9 and 57 °C with the perception stack
   running; CPU headroom is not established for navigation.
 - License status is inconsistent with the rest of the ecosystem: this

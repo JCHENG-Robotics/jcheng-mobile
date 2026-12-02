@@ -3,9 +3,9 @@
 **English** | [简体中文](README.zh-CN.md)
 
 > **STATUS: EXPERIMENTAL / STATIC BRING-UP PARTIALLY VERIFIED (2026-11-25);
-> motion unverified. Contract pin moved to `jcheng-interfaces` v0.3.0 and the
-> Jazzy host build was added to CI (2026-11-28/29), but no new hardware run has
-> happened since 2026-11-25.** This is the L3 mobile-base
+> motion unverified. v0.2.0 moves the contract pin to `jcheng-interfaces`
+> v0.8.0 and declares `intent_source`; the ecosystem baseline is Jazzy as of
+> 2026-12-02. No new hardware run has happened since 2026-11-25.** This is the L3 mobile-base
 > capability for the JCHENG ecosystem. It consumes a 2D LiDAR scan, estimates
 > real laser odometry, maps, and publishes chassis intent. It does **not** open
 > devices, drive motors, or fabricate odometry.
@@ -18,7 +18,7 @@
 | Layer | L3 capability (`capability.yaml`: `hardware_access: none`) |
 | Inputs | `/scan` (LSLIDAR M10, 10 Hz, frame `laser_link`) from the system/hardware layer |
 | Outputs | `/jcheng/intent/base` (lease-gated base intent, JSON envelope), `/odom` (RTAB-Map ICP laser odometry), `/map` (slam_toolbox), `/tf` |
-| Motion authority | intent source (declared `motion_source`: the v0.3.0 schema still lacks the `intent_source` enum, which lands after the tag on interfaces `main`), scope `base`, lease required; system-side freshness 200 ms / deadman 300 ms (provisional), liveness same-host only |
+| Motion authority | intent source (declared `intent_source` since interfaces v0.8.0; intent only, no motion authority), scope `base`, lease required; system-side freshness 200 ms / deadman 300 ms (provisional), liveness same-host only |
 | Not in scope | M10 serial/device driver, motor bridge, e-stop, wheel odometry (the base has no encoders) |
 | Forbidden | `/cmd_vel`, motor-driver topics, fake odometry, `/dev/*`, serial/CAN/GPIO access |
 
@@ -32,9 +32,9 @@ scan in `tests/test_no_hardware.py` enforces the device boundary.
 `/jcheng/intent/base` is a provisional, **test-only** envelope, not a
 `jcheng-interfaces` contract; it stays provisional until the
 `base-intent-and-lease-holder` proposal is accepted and tagged. The
-lease-gated intent channel was ported onto `main` on 2026-11-27 and the
-capability pin moved to interfaces v0.3.0 on 2026-11-29; neither changes the
-envelope status. Its `stamp_ns`
+lease-gated intent channel was ported onto `main` on 2026-11-27; the
+capability pin moved to interfaces v0.8.0 on 2026-12-02, which also lets the
+manifest declare `intent_source`. Neither changes the envelope status. Its `stamp_ns`
 is the mobile host's `time.monotonic_ns()` at receipt: the system intake may
 compare it with its own monotonic clock **only when both run on the same
 host**. The implemented system values are 200 ms freshness and a 300 ms
@@ -65,12 +65,11 @@ jcheng-mobile/
 
 ## Requirements
 
-- Runtime target: ROS 2 Humble (ArmPi Ultra Pi 5 vendor container). CI also
-  builds the host path on ROS 2 Jazzy (added 2026-11-28) and runs the contract
-  tests on Python 3.10 and 3.12; the Jazzy Nav2 parameter set has not been
-  validated on hardware yet.
-- `ros-humble-nav2-bringup`, `ros-humble-nav2-mppi-controller`,
-  `ros-humble-slam-toolbox`, `ros-humble-rtabmap-odom` installed in the target
+- Runtime target: ROS 2 Jazzy on Ubuntu 24.04 (ecosystem baseline as of
+  2026-12-02). The contract tests run on Python 3.12; the legacy ArmPi Ultra
+  Pi 5 Humble container is frozen and is not a supported target.
+- `ros-jazzy-nav2-bringup`, `ros-jazzy-nav2-mppi-controller`,
+  `ros-jazzy-slam-toolbox`, `ros-jazzy-rtabmap-odom` installed in the target
   environment.
 - A `/scan` publisher owned by the system/hardware layer. The M10 driver is
   not part of this repository.
@@ -117,9 +116,9 @@ python3 -m pytest -q tests
 
 ## Validation status
 
-- Contract pin: `jcheng-interfaces` `>=0.3,<0.4` (hash `8bc92d…`) adopted
-  2026-11-29; no runtime behaviour change. `safety.class` remains
-  `motion_source` because the tagged v0.3.0 schema has no `intent_source` value.
+- Contract pin: `jcheng-interfaces` `>=0.8,<0.9` (hash `bbaf1edc…`) adopted
+  2026-12-02, with `safety.class: intent_source`. This is an admission-level
+  change only: no runtime behaviour changed and no motion authority is granted.
 - Offline: YAML parse, `py_compile`, `colcon build`, `xacro` expansion, launch
   description generation, and M10 driver parameter cross-check (in the
   predecessor bench package) passed on 2026-11-24.

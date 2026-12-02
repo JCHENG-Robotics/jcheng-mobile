@@ -4,8 +4,8 @@
 
 The system reads `capability.yaml` at startup. The manifest declares:
 
-- layer L3, `name: jcheng-mobile`, `version: 0.1.0`;
-- `safety.class: motion_source`, `scopes: [base]`, `requires_lease: true`,
+- layer L3, `name: jcheng-mobile`, `version: 0.2.0`;
+- `safety.class: intent_source`, `scopes: [base]`, `requires_lease: true`,
   `max_rate_hz: 20`, and a manifest deadman bound (an admission bound, not the
   effective system timeout);
 - `hardware_access: none`;
@@ -30,13 +30,11 @@ velocity or duty topic. Nav2's velocity is remapped to the internal
 `/jcheng/nav2/cmd_vel`, validated, and republished as
 `/jcheng/intent/base`. The system layer remains the only origin of motion.
 
-The manifest keeps `class: motion_source` because the pinned interfaces
-contract (`capability-manifest.v1`, no `intent_source` value) cannot express an
-intent source. `jcheng-interfaces` `main` adds `intent_source` for an untagged
-v0.3.0, which is not a pin. Until v0.3.0 is released and the ecosystem lock
-moves, read the class as "publishes an intent stream" and not as a grant of
-motion authority. The manifest comment records this over-claim. Reclassify to
-`intent_source` only after the tag exists.
+The manifest declares `class: intent_source`, which interfaces v0.8.0 provides.
+That class still means "publishes an intent stream" and is not a grant of
+motion authority: the system lease, deadman, limits and stop latch decide every
+motion. `BaseIntent` remains a proposal; the JSON envelope is repository-local
+and test-only until that proposal is accepted and tagged.
 
 ### Domain 42
 
@@ -86,12 +84,14 @@ best-effort, depth 1). Do not subscribe to it from another capability.
 smoother output (`cmd_vel_smoothed`) and the behavior server's raw `cmd_vel`
 are scoped to `/jcheng/nav2/cmd_vel`.
 
-This topology follows the Humble Nav2 1.1.20 `navigation_launch.py` remaps
-(controller `cmd_vel -> cmd_vel_nav`; smoother `cmd_vel -> cmd_vel_nav` and
-`cmd_vel_smoothed -> cmd_vel`; behavior server unmapped). A Nav2 upgrade can
-change it: re-check the launch remaps and the smoother chain before running on
-the robot. The static test pins our strings but cannot detect an upstream
-change. This is a **static launch property** and is unverified on hardware.
+This topology follows the Jazzy Nav2 1.3 `navigation_launch.py` remaps
+(controller `cmd_vel -> cmd_vel_nav`; smoother `cmd_vel -> cmd_vel_nav` and it
+publishes `cmd_vel_smoothed`; behavior server `cmd_vel -> cmd_vel_nav`). Jazzy
+no longer remaps `cmd_vel_smoothed -> cmd_vel`, so our scoped smoother-output
+rule is what redirects it. A Nav2 upgrade can change this: re-check the launch
+remaps and the smoother chain before running on the robot. The static test pins
+our strings but cannot detect an upstream change. This is a **static launch
+property** and is unverified on hardware.
 
 ### Provisional envelope (test-only)
 
@@ -241,8 +241,8 @@ capability repository.
 - `python3 -m pytest -q tests` covers the contract, no-hardware scan, launch
   remaps/domain guard, the ROS-free intent guard and the node's static
   lease/domain/QoS wiring (50 tests at the time of writing).
-- CI `mobile-gate` requires the contract job, the Jazzy host build and the
-  Humble robot-target build.
+- CI `mobile-gate` requires the contract job and the Jazzy build; the Humble
+  robot-target job was removed with the 2026-12-02 Jazzy baseline.
 - No test in this repository starts DDS, a ROS node or a device; the launch is
   checked statically. Domain-42 enforcement and the Nav2 remap topology are
   **static-only** and unverified on hardware. Runtime topic behaviour is

@@ -17,9 +17,9 @@ Nav2's velocity never reaches `/cmd_vel`:
                     -> /jcheng/intent/base
 
 The Nav2 include is wrapped in a remap group. `/cmd_vel` and
-`cmd_vel_smoothed` are both redirected, and the internal controller/smoother
-hops keep their Nav2 1.1.20 remapping so the smoother chain is not bypassed.
-The intent node is the only publisher of `/jcheng/intent/base`.
+`cmd_vel_smoothed` are both redirected, and the controller/smoother hops keep
+their Jazzy Nav2 1.3 remapping so the smoother chain is not bypassed. The
+intent node is the only publisher of `/jcheng/intent/base`.
 
 The ROS domain is fixed to 42. `ROS_DOMAIN_ID` is set for every child process
 and a launch guard aborts on any other `domain:=` value. Domain isolation is
@@ -167,16 +167,18 @@ def generate_launch_description():
             description='LiDAR roll relative to base_link'),
     ]
 
-    # Humble positional form: x y z yaw pitch roll parent child.
+    # Jazzy flag form: the positional x y z yaw pitch roll form was removed
+    # from tf2_ros' static_transform_publisher. Keep the flags explicit so a
+    # distro bump cannot silently reinterpret the arguments.
     laser_tf = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
         name='base_link_to_laser_tf',
         output='screen',
         arguments=[
-            laser_x, laser_y, laser_z,
-            laser_yaw, laser_pitch, laser_roll,
-            base_frame, laser_frame,
+            '--x', laser_x, '--y', laser_y, '--z', laser_z,
+            '--yaw', laser_yaw, '--pitch', laser_pitch, '--roll', laser_roll,
+            '--frame-id', base_frame, '--child-frame-id', laser_frame,
         ],
         condition=IfCondition(publish_laser_tf),
     )
@@ -208,14 +210,15 @@ def generate_launch_description():
         condition=IfCondition(start_slam),
     )
 
-    # Nav2 1.1.20 navigation_launch.py remaps:
+    # Jazzy Nav2 1.3 navigation_launch.py remaps:
     #   controller_server:  cmd_vel -> cmd_vel_nav
-    #   velocity_smoother:  cmd_vel -> cmd_vel_nav, cmd_vel_smoothed -> cmd_vel
-    #   behavior_server:    no cmd_vel remap (it publishes /cmd_vel directly)
-    # rcl applies the first matching rule, and SetRemap rules are passed before
-    # the node's own rules. The scoped rules keep the controller -> smoother
-    # chain intact; the final blanket rule catches the smoother output and the
-    # behavior server, so Nav2 never publishes /cmd_vel.
+    #   velocity_smoother:  cmd_vel -> cmd_vel_nav (publishes cmd_vel_smoothed)
+    #   behavior_server:    cmd_vel -> cmd_vel_nav
+    # It no longer remaps cmd_vel_smoothed -> cmd_vel. rcl applies the first
+    # matching rule, and SetRemap rules are passed before the node's own rules.
+    # The scoped rules keep the controller -> smoother chain intact; the scoped
+    # smoother-output rule and the final blanket rule redirect every remaining
+    # cmd_vel, so Nav2 never publishes /cmd_vel.
     nav2 = GroupAction(
         condition=IfCondition(start_nav2),
         actions=[

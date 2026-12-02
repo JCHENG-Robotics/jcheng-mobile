@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+## [0.2.0] — 2026-12-02
+
+Admission and toolchain release. The capability is back inside the ecosystem
+admission surface after being held at the v0.3.0 pin: it now declares the
+`intent_source` class that interfaces v0.8.0 provides, and the repository is
+Jazzy-only.
+
 ### Changed
 
 - Moved the capability pin to `jcheng-interfaces` `>=0.3,<0.4` with contract
@@ -40,6 +47,19 @@ All notable changes to this project are documented here. Format based on
   system-side values are 200 ms freshness and a 300 ms lease deadman, both
   provisional; the envelope is documented as test-only pending the
   `base-intent-and-lease-holder` proposal.
+- Capability pin moved to `jcheng-interfaces` `>=0.8,<0.9`, contract hash
+  `sha256:bbaf1edc…`, and `safety.class` changed from `motion_source` to
+  `intent_source` (2026-12-02). This is an admission classification only: the
+  capability still publishes bounded intent and never gains motion authority, a
+  device handle or a motor topic. `BaseIntent` remains a proposal and the JSON
+  envelope stays repository-local and test-only.
+- Toolchain baseline moved from Humble to Jazzy (Ubuntu 24.04, Python 3.12) on
+  2026-12-02. The Humble robot-target CI job and the Python 3.10 contract run
+  were removed; the legacy ArmPi Ultra Pi 5 Humble container is frozen and
+  unsupported. `tf2_ros` static transforms use the Jazzy flag form, and the
+  Nav2 remap comments now describe Jazzy Nav2 1.3. Nav2 parameter values are
+  still the Humble 1.1.20 tuning and have not been re-validated on Jazzy
+  hardware.
 
 ### Added
 
@@ -61,6 +81,8 @@ All notable changes to this project are documented here. Format based on
 - Static hardware bring-up evidence (2026-11-25): `/scan` 10 Hz, `/odom` 10 Hz,
   `/map` 1 Hz, `map -> odom`, Nav2 lifecycle active; no motion.
   `evidence/20261125_static_bringup/README.md`.
+- `tests/test_contract.py` now pins the interfaces range in addition to the
+  contract hash, so a future repin cannot drift by hash alone.
 
 ### Fixed
 

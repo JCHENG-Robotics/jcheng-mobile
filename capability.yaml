@@ -6,20 +6,18 @@
 # intent node before /jcheng/intent/base is published.
 schema_version: 1
 name: jcheng-mobile
-version: 0.1.0
+version: 0.2.0
 contract:
-  interfaces: ">=0.3,<0.4"
-  contract_hash: "sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358"
+  interfaces: ">=0.8,<0.9"
+  contract_hash: "sha256:bbaf1edc9142c928443609fb8845ef21c79d2d131cac4761ab5f24be7eb817e3"
   system_api: ">=0.1,<0.2"
 safety:
-  # The pinned contract (interfaces v0.3.0, hash 8bc92d…) and its tagged
-  # `capability-manifest.v1` schema have no `intent_source` class. The enum is
-  # added on jcheng-interfaces `main` after the tag; until a tag with the enum
-  # is released and the pin moves, this manifest keeps `motion_source`, but
-  # must be read as *intent only*: no ExecuteMotion, no device, no motor, no
-  # motion authority. Reclassify to `intent_source` when such a tag exists and
-  # the ecosystem lock is updated.
-  class: motion_source
+  # interfaces v0.8.0 (hash bbaf1edc…) provides the `intent_source` class, so
+  # the manifest declares the capability's real role instead of the old
+  # `motion_source` over-claim. This is still intent only: no ExecuteMotion, no
+  # device, no motor and no motion authority. BaseIntent remains a proposal;
+  # the JSON envelope is repository-local and test-only.
+  class: intent_source
   scopes: [base]
   requires_lease: true
   max_rate_hz: 20
