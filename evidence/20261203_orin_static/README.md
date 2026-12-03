@@ -58,6 +58,19 @@ laser_link` reports exactly (-0.225, 0.200, -0.980), Nav2 reaches
 gone. Chassis height, wheelbase/track/wheel diameter and the arm overhang are
 still unmeasured.
 
+## Planner-only and collision monitor (2026-12-03)
+
+- `ComputePathToPose` (planner-only, no controller) on the live SLAM map:
+  **SUCCEEDED**, `error_code=0`, planning time 1.01 ms, goal `(0.5, 0)` in
+  `map`. The path was not executed.
+- `collision_monitor` configured and activated with the measured footprint.
+  The real M10 scans are accepted (no source-timeout warnings) after moving
+  the scan height band to `-1.20..-0.70 m`; the old `0.15..2.0 m` band filtered
+  every point because the laser sits 0.98 m below `base_link`.
+- Footprint-intrusion trigger still needs a physical object in the polygon; a
+  synthetic `/scan` publisher did not advance the monitor's source stamp under
+  this DDS setup.
+
 ## Not verified
 
 - Chassis height and wheel geometry are still placeholders; the 2D footprint
