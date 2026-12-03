@@ -12,6 +12,8 @@
 #   (arm-mount centre): chassis 0.66 x 0.60 m with x in [-0.66, 0.00] and
 #   y in [-0.30, 0.30]; M10 at (-0.225, +0.200, -0.980) m, yaw 0. Chassis
 #   height and wheel geometry are still unmeasured.
+# - Inflation radius 0.75 m is at least the measured footprint's circumscribed
+#   radius (0.738 m), as Nav2 requires for non-circular collision checking.
 # - The system/hardware layer enforces the base cap (duty 60 ~= 0.33 m/s);
 #   these limits stay below it.
 # - Scan source: LSLIDAR M10 (/scan, 10 Hz, 0.36 deg point spacing). The
@@ -178,7 +180,7 @@ local_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 5.0
-        inflation_radius: 0.25
+        inflation_radius: 0.75
       always_send_full_costmap: true
 
 global_costmap:
@@ -213,7 +215,7 @@ global_costmap:
       inflation_layer:
         plugin: "nav2_costmap_2d::InflationLayer"
         cost_scaling_factor: 5.0
-        inflation_radius: 0.25
+        inflation_radius: 0.75
       always_send_full_costmap: true
 
 planner_server:
