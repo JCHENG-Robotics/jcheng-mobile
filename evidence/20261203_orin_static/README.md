@@ -51,8 +51,12 @@ Datum `base_link` = arm-mount centre, 1.35 m above the floor.
 | base_link height | 1.35 m above floor |
 
 Applied to the launch laser arguments, the URDF and the Nav2/collision-monitor
-footprint. Chassis height, wheelbase/track/wheel diameter and the arm overhang
-are still unmeasured.
+footprint; the inflation radius was raised to 0.75 m (>= the 0.738 m
+circumscribed radius). Re-ran the static stack: `tf2_echo base_link
+laser_link` reports exactly (-0.225, 0.200, -0.980), Nav2 reaches
+`Managed nodes are active`, and the non-circular collision-check warning is
+gone. Chassis height, wheelbase/track/wheel diameter and the arm overhang are
+still unmeasured.
 
 ## Not verified
 
