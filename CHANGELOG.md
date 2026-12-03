@@ -18,6 +18,9 @@ All notable changes to this project are documented here. Format based on
   smoother output is no longer remapped to the exec topic: `cmd_vel_smoothed`
   feeds collision_monitor, and only its `cmd_vel` output is redirected. This
   keeps collision monitoring in the velocity chain instead of bypassing it.
+  Also carry the upstream `docking_server`/`route_server` parameter sections:
+  Jazzy 1.3 starts both from `navigation_launch.py`, and a missing section
+  aborts bring-up even when the capability never calls them.
 
 ## [0.2.0] — 2026-12-02
 
