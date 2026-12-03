@@ -74,7 +74,6 @@ def _require_fixed_domain(context, *args, **kwargs):
 
 def generate_launch_description():
     pkg_share = get_package_share_directory('jcheng_mobile_bringup')
-    nav2_share = get_package_share_directory('nav2_bringup')
     slam_share = get_package_share_directory('slam_toolbox')
 
     params_file = LaunchConfiguration('params_file')
@@ -214,8 +213,9 @@ def generate_launch_description():
     # Jazzy Nav2 1.3 chain:
     #   controller_server --cmd_vel_nav--> velocity_smoother
     #     --cmd_vel_smoothed--> collision_monitor --cmd_vel--> exec topic
-    # navigation_launch.py starts collision_monitor unconditionally, and it no
-    # longer remaps cmd_vel_smoothed -> cmd_vel. Do NOT redirect the smoother
+    # navigation_launch_mobile.py keeps collision_monitor and drops the unused
+    # route/docking servers; Jazzy no longer remaps cmd_vel_smoothed -> cmd_vel.
+    # Do NOT redirect the smoother
     # output: collision_monitor must consume cmd_vel_smoothed. The blanket
     # /cmd_vel rule only catches collision_monitor's output (and any behavior
     # fallback), so Nav2 never publishes /cmd_vel.
@@ -227,7 +227,8 @@ def generate_launch_description():
             SetRemap('/cmd_vel', '/jcheng/nav2/cmd_vel'),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
-                    os.path.join(nav2_share, 'launch', 'navigation_launch.py')),
+                    os.path.join(pkg_share, 'launch',
+                                 'navigation_launch_mobile.py')),
                 launch_arguments={
                     'use_sim_time': use_sim_time,
                     'params_file': params_file,

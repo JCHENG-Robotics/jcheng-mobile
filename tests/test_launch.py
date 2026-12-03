@@ -30,14 +30,14 @@ def test_domain_is_fixed_to_42_and_asserted():
 
 def test_nav2_include_is_inside_a_remap_group():
     group = SOURCE.index("nav2 = GroupAction(")
-    include = SOURCE.index("navigation_launch.py", group)
+    include = SOURCE.index("navigation_launch_mobile.py", group)
     assert "condition=IfCondition(start_nav2)" in SOURCE[group:include]
     assert "IncludeLaunchDescription(" in SOURCE[group:include]
 
 
 def test_nav2_velocity_topics_are_redirected_before_the_include():
     group = SOURCE.index("nav2 = GroupAction(")
-    include = SOURCE.index("navigation_launch.py", group)
+    include = SOURCE.index("navigation_launch_mobile.py", group)
     block = re.sub(r"\s+", " ", SOURCE[group:include])
     assert "SetRemap('controller_server:cmd_vel', 'cmd_vel_nav')" in block
     assert "SetRemap('velocity_smoother:cmd_vel', 'cmd_vel_nav')" in block
@@ -72,3 +72,17 @@ def test_launch_has_no_vendor_topic():
         "MotorSpeedControl",
     ):
         assert token not in SOURCE
+
+
+def test_mobile_navigation_launch_drops_unused_servers():
+    trimmed = (PACKAGE / "launch" / "navigation_launch_mobile.py").read_text(
+        encoding="utf-8")
+    for token in (
+        "package='nav2_route'",
+        "package='opennav_docking'",
+        "executable='route_server'",
+        "executable='docking_server'",
+    ):
+        assert token not in trimmed
+    # collision_monitor must stay in the trimmed chain.
+    assert "collision_monitor" in trimmed
