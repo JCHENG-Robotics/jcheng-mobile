@@ -13,13 +13,14 @@ Outputs (chassis intent, not motor commands):
 Nav2's velocity never reaches `/cmd_vel`:
 
   controller_server -> cmd_vel_nav -> velocity_smoother
+                    -> cmd_vel_smoothed -> collision_monitor
                     -> /jcheng/nav2/cmd_vel -> jcheng_base_intent
                     -> /jcheng/intent/base
 
-The Nav2 include is wrapped in a remap group. `/cmd_vel` and
-`cmd_vel_smoothed` are both redirected, and the controller/smoother hops keep
-their Jazzy Nav2 1.3 remapping so the smoother chain is not bypassed. The
-intent node is the only publisher of `/jcheng/intent/base`.
+collision_monitor stays in the chain: the smoother output keeps its
+`cmd_vel_smoothed` name, and only collision_monitor's `cmd_vel` output is
+redirected to the scoped exec topic. The intent node is the only publisher of
+`/jcheng/intent/base`.
 
 The ROS domain is fixed to 42. `ROS_DOMAIN_ID` is set for every child process
 and a launch guard aborts on any other `domain:=` value. Domain isolation is
@@ -210,22 +211,19 @@ def generate_launch_description():
         condition=IfCondition(start_slam),
     )
 
-    # Jazzy Nav2 1.3 navigation_launch.py remaps:
-    #   controller_server:  cmd_vel -> cmd_vel_nav
-    #   velocity_smoother:  cmd_vel -> cmd_vel_nav (publishes cmd_vel_smoothed)
-    #   behavior_server:    cmd_vel -> cmd_vel_nav
-    # It no longer remaps cmd_vel_smoothed -> cmd_vel. rcl applies the first
-    # matching rule, and SetRemap rules are passed before the node's own rules.
-    # The scoped rules keep the controller -> smoother chain intact; the scoped
-    # smoother-output rule and the final blanket rule redirect every remaining
-    # cmd_vel, so Nav2 never publishes /cmd_vel.
+    # Jazzy Nav2 1.3 chain:
+    #   controller_server --cmd_vel_nav--> velocity_smoother
+    #     --cmd_vel_smoothed--> collision_monitor --cmd_vel--> exec topic
+    # navigation_launch.py starts collision_monitor unconditionally, and it no
+    # longer remaps cmd_vel_smoothed -> cmd_vel. Do NOT redirect the smoother
+    # output: collision_monitor must consume cmd_vel_smoothed. The blanket
+    # /cmd_vel rule only catches collision_monitor's output (and any behavior
+    # fallback), so Nav2 never publishes /cmd_vel.
     nav2 = GroupAction(
         condition=IfCondition(start_nav2),
         actions=[
             SetRemap('controller_server:cmd_vel', 'cmd_vel_nav'),
             SetRemap('velocity_smoother:cmd_vel', 'cmd_vel_nav'),
-            SetRemap('velocity_smoother:cmd_vel_smoothed',
-                    '/jcheng/nav2/cmd_vel'),
             SetRemap('/cmd_vel', '/jcheng/nav2/cmd_vel'),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(

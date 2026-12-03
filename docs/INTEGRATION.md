@@ -80,18 +80,20 @@ best-effort, depth 1). Do not subscribe to it from another capability.
 | `/tf` | `tf2_msgs/TFMessage` | system | `map -> odom -> base_link`, `base_link -> laser_link` |
 
 `/cmd_vel` is not an output. Nav2's `controller_server` keeps its internal
-`cmd_vel_nav` hop, `velocity_smoother` consumes `cmd_vel_nav`, and both the
-smoother output (`cmd_vel_smoothed`) and the behavior server's raw `cmd_vel`
-are scoped to `/jcheng/nav2/cmd_vel`.
+`cmd_vel_nav` hop, `velocity_smoother` consumes `cmd_vel_nav` and publishes
+`cmd_vel_smoothed`, and `collision_monitor` consumes that topic and publishes
+`cmd_vel`. Only collision_monitor's output (and a behavior-server fallback) is
+redirected to `/jcheng/nav2/cmd_vel` by the blanket `/cmd_vel` rule; the
+smoother output is deliberately **not** redirected so collision_monitor stays
+in the chain.
 
-This topology follows the Jazzy Nav2 1.3 `navigation_launch.py` remaps
-(controller `cmd_vel -> cmd_vel_nav`; smoother `cmd_vel -> cmd_vel_nav` and it
-publishes `cmd_vel_smoothed`; behavior server `cmd_vel -> cmd_vel_nav`). Jazzy
-no longer remaps `cmd_vel_smoothed -> cmd_vel`, so our scoped smoother-output
-rule is what redirects it. A Nav2 upgrade can change this: re-check the launch
-remaps and the smoother chain before running on the robot. The static test pins
-our strings but cannot detect an upstream change. This is a **static launch
-property** and is unverified on hardware.
+This topology follows Jazzy Nav2 1.3 `navigation_launch.py` (controller
+`cmd_vel -> cmd_vel_nav`; smoother `cmd_vel -> cmd_vel_nav`; behavior server
+`cmd_vel -> cmd_vel_nav`; collision_monitor always launched). A Nav2 upgrade
+can change this: re-check the launch remaps and the chain before running on the
+robot. The static test pins our strings but cannot detect an upstream change.
+This is a **static launch property**; the chain was exercised on hardware only
+up to lifecycle activation (2026-12-03), not with motion.
 
 ### Provisional envelope (test-only)
 

@@ -41,8 +41,10 @@ def test_nav2_velocity_topics_are_redirected_before_the_include():
     block = re.sub(r"\s+", " ", SOURCE[group:include])
     assert "SetRemap('controller_server:cmd_vel', 'cmd_vel_nav')" in block
     assert "SetRemap('velocity_smoother:cmd_vel', 'cmd_vel_nav')" in block
-    assert ("SetRemap('velocity_smoother:cmd_vel_smoothed', "
-            "'/jcheng/nav2/cmd_vel')") in block
+    # collision_monitor must consume the smoother output, so the smoother's
+    # cmd_vel_smoothed must NOT be redirected. Only collision_monitor's
+    # cmd_vel (blanket rule) goes to the exec topic.
+    assert "velocity_smoother:cmd_vel_smoothed" not in block
     assert "SetRemap('/cmd_vel', '/jcheng/nav2/cmd_vel')" in block
     assert "'/jcheng/nav2/cmd_vel'" in SOURCE
 

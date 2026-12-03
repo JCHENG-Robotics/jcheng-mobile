@@ -13,6 +13,11 @@ All notable changes to this project are documented here. Format based on
   DriveOnHeading,Wait}`. The Humble slash form made `planner_server` fail to
   configure on Nav2 1.3.14 and aborted the navigation bring-up (2026-12-03,
   found on the Orin with the M10).
+- Jazzy always launches `collision_monitor`, so `nav2_params.yaml` now carries
+  a `collision_monitor` section (footprint polygon + `/scan` source). The
+  smoother output is no longer remapped to the exec topic: `cmd_vel_smoothed`
+  feeds collision_monitor, and only its `cmd_vel` output is redirected. This
+  keeps collision monitoring in the velocity chain instead of bypassing it.
 
 ## [0.2.0] — 2026-12-02
 
