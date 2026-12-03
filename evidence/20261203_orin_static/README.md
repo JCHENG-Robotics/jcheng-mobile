@@ -63,13 +63,15 @@ still unmeasured.
 - `ComputePathToPose` (planner-only, no controller) on the live SLAM map:
   **SUCCEEDED**, `error_code=0`, planning time 1.01 ms, goal `(0.5, 0)` in
   `map`. The path was not executed.
-- `collision_monitor` configured and activated with the measured footprint.
-  The real M10 scans are accepted (no source-timeout warnings) after moving
-  the scan height band to `-1.20..-0.70 m`; the old `0.15..2.0 m` band filtered
-  every point because the laser sits 0.98 m below `base_link`.
-- Footprint-intrusion trigger still needs a physical object in the polygon; a
-  synthetic `/scan` publisher did not advance the monitor's source stamp under
-  this DDS setup.
+- `collision_monitor` configured and activated with the measured footprint. A
+  physical board placed inside the polygon produced **STOP (footprint)** with
+  the real M10 and zero `cmd_vel`; no robot motion. Jazzy's Scan source
+  transforms points to base_link and discards z, so `min/max_height` are inert
+  for `LaserScan`; the band is kept around the measured scan plane only as
+  documentation (and for point-cloud sources).
+- A synthetic `/scan` publisher did not advance the monitor's source stamp
+  under this DDS setup; the zero-velocity input had to come from a Python
+  node, not `ros2 topic pub`.
 
 ## Not verified
 

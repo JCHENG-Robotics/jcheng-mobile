@@ -21,6 +21,11 @@ All notable changes to this project are documented here. Format based on
   Ship a trimmed `navigation_launch_mobile.launch.py` (Jazzy 1.3.14 base) that drops
   the unused `route_server` and `docking_server`. On the target both aborted
   lifecycle bring-up, and this capability never calls them.
+- collision_monitor was verified with the real M10 on 2026-12-03: a board
+  placed inside the measured footprint produced `STOP (footprint)` with zero
+  `cmd_vel` and no motion. Jazzy's Scan source transforms points to base_link
+  and discards z, so `min_height`/`max_height` do not filter a LaserScan; the
+  configured band is documentation only.
 
 ## [0.2.0] — 2026-12-02
 
