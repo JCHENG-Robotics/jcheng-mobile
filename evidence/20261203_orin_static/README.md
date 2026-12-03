@@ -63,15 +63,17 @@ still unmeasured.
 - `ComputePathToPose` (planner-only, no controller) on the live SLAM map:
   **SUCCEEDED**, `error_code=0`, planning time 1.01 ms, goal `(0.5, 0)` in
   `map`. The path was not executed.
-- `collision_monitor` configured and activated with the measured footprint. A
-  physical board placed inside the polygon produced **STOP (footprint)** with
-  the real M10 and zero `cmd_vel`; no robot motion. Jazzy's Scan source
-  transforms points to base_link and discards z, so `min/max_height` are inert
-  for `LaserScan`; the band is kept around the measured scan plane only as
-  documentation (and for point-cloud sources).
-- A synthetic `/scan` publisher did not advance the monitor's source stamp
-  under this DDS setup; the zero-velocity input had to come from a Python
-  node, not `ros2 topic pub`.
+- `collision_monitor` configures/activates, but the current M10 mount is
+  **self-occluded**: with no obstacle it still reports `STOP (footprint)`.
+  A single frame has 194/827 points below 0.35 m in persistent sectors
+  `-79..-33 deg` and `+122..+169 deg` (robot body/arms). A board at 0 deg did
+  not change the outcome, so the earlier "board produced STOP" reading was
+  self-occlusion. Jazzy's Scan source transforms points to base_link and
+  discards z, so `min/max_height` are inert for `LaserScan`.
+- Consequence: the M10 must be relocated to a clear mount (or the self sectors
+  masked with `angle_disable_min/max`) before collision_monitor can be used.
+  A synthetic `/scan` publisher also failed to advance the monitor's source
+  stamp; the zero-velocity input had to come from a Python node.
 
 ## Not verified
 
