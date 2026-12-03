@@ -6,6 +6,14 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Nav2 parameter plugin names now use the Jazzy pluginlib class form:
+  `nav2_navfn_planner::NavfnPlanner` and `nav2_behaviors::{Spin,BackUp,
+  DriveOnHeading,Wait}`. The Humble slash form made `planner_server` fail to
+  configure on Nav2 1.3.14 and aborted the navigation bring-up (2026-12-03,
+  found on the Orin with the M10).
+
 ## [0.2.0] — 2026-12-02
 
 Admission and toolchain release. The capability is back inside the ecosystem
