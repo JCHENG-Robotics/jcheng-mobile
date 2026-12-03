@@ -4,8 +4,8 @@
 
 The system reads `capability.yaml` at startup. The manifest declares:
 
-- layer L3, `name: jcheng-mobile`, `version: 0.1.0`;
-- `safety.class: motion_source`, `scopes: [base]`, `requires_lease: true`,
+- layer L3, `name: jcheng-mobile`, `version: 0.2.0`;
+- `safety.class: intent_source`, `scopes: [base]`, `requires_lease: true`,
   `max_rate_hz: 20`, and a manifest deadman bound (an admission bound, not the
   effective system timeout);
 - `hardware_access: none`;
@@ -30,13 +30,11 @@ velocity or duty topic. Nav2's velocity is remapped to the internal
 `/jcheng/nav2/cmd_vel`, validated, and republished as
 `/jcheng/intent/base`. The system layer remains the only origin of motion.
 
-The manifest keeps `class: motion_source` because the pinned interfaces
-contract (`capability-manifest.v1`, no `intent_source` value) cannot express an
-intent source. `jcheng-interfaces` `main` adds `intent_source` for an untagged
-v0.3.0, which is not a pin. Until v0.3.0 is released and the ecosystem lock
-moves, read the class as "publishes an intent stream" and not as a grant of
-motion authority. The manifest comment records this over-claim. Reclassify to
-`intent_source` only after the tag exists.
+The manifest declares `class: intent_source`, which interfaces v0.8.0 provides.
+That class still means "publishes an intent stream" and is not a grant of
+motion authority: the system lease, deadman, limits and stop latch decide every
+motion. `BaseIntent` remains a proposal; the JSON envelope is repository-local
+and test-only until that proposal is accepted and tagged.
 
 ### Domain 42
 
@@ -82,16 +80,20 @@ best-effort, depth 1). Do not subscribe to it from another capability.
 | `/tf` | `tf2_msgs/TFMessage` | system | `map -> odom -> base_link`, `base_link -> laser_link` |
 
 `/cmd_vel` is not an output. Nav2's `controller_server` keeps its internal
-`cmd_vel_nav` hop, `velocity_smoother` consumes `cmd_vel_nav`, and both the
-smoother output (`cmd_vel_smoothed`) and the behavior server's raw `cmd_vel`
-are scoped to `/jcheng/nav2/cmd_vel`.
+`cmd_vel_nav` hop, `velocity_smoother` consumes `cmd_vel_nav` and publishes
+`cmd_vel_smoothed`, and `collision_monitor` consumes that topic and publishes
+`cmd_vel`. Only collision_monitor's output (and a behavior-server fallback) is
+redirected to `/jcheng/nav2/cmd_vel` by the blanket `/cmd_vel` rule; the
+smoother output is deliberately **not** redirected so collision_monitor stays
+in the chain.
 
-This topology follows the Humble Nav2 1.1.20 `navigation_launch.py` remaps
-(controller `cmd_vel -> cmd_vel_nav`; smoother `cmd_vel -> cmd_vel_nav` and
-`cmd_vel_smoothed -> cmd_vel`; behavior server unmapped). A Nav2 upgrade can
-change it: re-check the launch remaps and the smoother chain before running on
-the robot. The static test pins our strings but cannot detect an upstream
-change. This is a **static launch property** and is unverified on hardware.
+This topology follows Jazzy Nav2 1.3 `navigation_launch.py` (controller
+`cmd_vel -> cmd_vel_nav`; smoother `cmd_vel -> cmd_vel_nav`; behavior server
+`cmd_vel -> cmd_vel_nav`; collision_monitor always launched). A Nav2 upgrade
+can change this: re-check the launch remaps and the chain before running on the
+robot. The static test pins our strings but cannot detect an upstream change.
+This is a **static launch property**; the chain was exercised on hardware only
+up to lifecycle activation (2026-12-03), not with motion.
 
 ### Provisional envelope (test-only)
 
@@ -241,8 +243,8 @@ capability repository.
 - `python3 -m pytest -q tests` covers the contract, no-hardware scan, launch
   remaps/domain guard, the ROS-free intent guard and the node's static
   lease/domain/QoS wiring (50 tests at the time of writing).
-- CI `mobile-gate` requires the contract job, the Jazzy host build and the
-  Humble robot-target build.
+- CI `mobile-gate` requires the contract job and the Jazzy build; the Humble
+  robot-target job was removed with the 2026-12-02 Jazzy baseline.
 - No test in this repository starts DDS, a ROS node or a device; the launch is
   checked statically. Domain-42 enforcement and the Nav2 remap topology are
   **static-only** and unverified on hardware. Runtime topic behaviour is

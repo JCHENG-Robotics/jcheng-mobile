@@ -1,24 +1,25 @@
 # jcheng-mobile roadmap
 
-> Status: **v0.1.0** as of 2026-11-30. The capability contract and offline
-> stack are complete; the pin moved to `jcheng-interfaces` v0.3.0 and CI now
-> includes a Jazzy host build (2026-11-28/29). Static hardware bring-up is
-> partially verified; motion has not started.
+> Status: **v0.2.0** as of 2026-12-02. The capability contract and offline
+> stack are complete; the pin moved to `jcheng-interfaces` v0.8.0 with
+> `safety.class: intent_source`, and the ecosystem baseline is Jazzy.
+> Static hardware bring-up is partially verified; motion has not started.
 
 ## Current state
 
 | Item | State | Evidence |
 |---|---|---|
 | Contract-compliant skeleton and manifest | Complete (2026-11-24) | `capability.yaml`; `tests/test_contract.py` |
-| Contract pin `jcheng-interfaces` `>=0.3,<0.4` | Complete (2026-11-29) | `capability.yaml`; `tests/test_contract.py` |
-| Jazzy host build and Python 3.10/3.12 CI | Complete (2026-11-28) | `.github/workflows/ci.yml` |
+| Contract pin `jcheng-interfaces` `>=0.8,<0.9` | Complete (2026-12-02) | `capability.yaml`; `tests/test_contract.py` |
+| `safety.class: intent_source` (v0.8.0 enum) | Complete (2026-12-02) | `capability.yaml`; `tests/test_contract.py` |
+| Jazzy-only build and Python 3.12 CI | Complete (2026-12-02) | `.github/workflows/ci.yml` |
 | Lease-gated intent channel on `main` | Complete, offline/static (2026-11-27) | `jcheng_mobile_bringup/intent_node.py`; `tests/test_intent*.py` |
 | No-hardware boundary scan | Complete | `tests/test_no_hardware.py` |
 | ICP odometry, SLAM and Nav2 configuration | Complete, offline | `ros2_ws/src/jcheng_mobile_bringup/` |
 | Build, xacro and launch description | Complete, offline | 2026-11-24 validation |
-| M10 `/scan` integration | Partially verified (static, 2026-11-25) | `evidence/20261125_static_bringup/README.md` |
-| Mount pose and footprint measurement | Not started | Placeholder values |
-| Static ICP odometry, SLAM and Nav2 | Partially verified (static, 2026-11-25) | `evidence/20261125_static_bringup/README.md` |
+| M10 `/scan` integration | Verified on Orin (2026-12-03): 9.99 Hz, 1000 points, 0.36°, 12 m | `evidence/20261203_orin_static/README.md` |
+| Mount pose and footprint measurement | Measured (2026-12-03): M10 (-0.225, +0.200, -0.980) m yaw 0; footprint x [-0.66, 0], y [-0.30, 0.30]; chassis height/wheels unmeasured | `evidence/20261203_orin_static/README.md` |
+| Static ICP odometry, SLAM and Nav2 | Verified on Orin (2026-12-03): ICP 10 Hz, `/map`, Nav2 active; motion/drift unverified | `evidence/20261203_orin_static/README.md` |
 | Navigation on hardware | Not started | — |
 | Motion through `jcheng-system` lease/deadman | Not started | Integration contract documented only |
 
@@ -27,9 +28,9 @@
 | Milestone | Scope | State | Exit criterion | Evidence |
 |---|---|---|---|---|
 | M0 | Contract-compliant skeleton | Complete (2026-11-24) | Contract and no-hardware tests pass | `tests/` |
-| M1 | Offline build and configuration | Complete (2026-11-24); Jazzy host build added 2026-11-28 | `colcon build`, `xacro`, launch description pass | CI `mobile-ci` (`mobile-gate` job) |
-| M2 | Hardware input validation | In progress: static `/scan` pass; mount pose pending | `/scan` at 10 Hz, calibrated mount pose, no duplicate TF | `evidence/20261125_static_bringup/README.md` |
-| M3 | Mapping and localization on hardware | In progress: static `/odom` + `/map` pass; motion/drift unverified | `/odom` and `/map` update; map matches the room | `evidence/20261125_static_bringup/README.md` |
+| M1 | Offline build and configuration | Complete (2026-11-24); Jazzy-only build 2026-12-02 | `colcon build`, `xacro`, launch description pass | CI `mobile-ci` (`mobile-gate` job) |
+| M2 | Hardware input validation | In progress: Orin `/scan` pass; mount pose pending | `/scan` at 10 Hz, calibrated mount pose, no duplicate TF | `evidence/20261203_orin_static/README.md` |
+| M3 | Mapping and localization on hardware | In progress: Orin static `/odom` + `/map` + Nav2 pass; motion/drift unverified | `/odom` and `/map` update; map matches the room | `evidence/20261203_orin_static/README.md` |
 | M4 | Supervised navigation through the system boundary | Not started | Lease, deadman, e-stop and base limits enforced; supervised run | — |
 
 ## Next
@@ -54,7 +55,7 @@
 
 ## Dependencies
 
-- `jcheng-interfaces` `>=0.3,<0.4`, contract hash
-  `sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358`.
+- `jcheng-interfaces` `>=0.8,<0.9`, contract hash
+  `sha256:bbaf1edc9142c928443609fb8845ef21c79d2d131cac4761ab5f24be7eb817e3`.
 - `jcheng-system` `>=0.1,<0.2` for the lease, deadman and base authority.
 - Every hardware run requires separate, explicit operator authorization.

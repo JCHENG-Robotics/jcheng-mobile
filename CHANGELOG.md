@@ -6,6 +6,36 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Fixed
+
+- Nav2 parameter plugin names now use the Jazzy pluginlib class form:
+  `nav2_navfn_planner::NavfnPlanner` and `nav2_behaviors::{Spin,BackUp,
+  DriveOnHeading,Wait}`. The Humble slash form made `planner_server` fail to
+  configure on Nav2 1.3.14 and aborted the navigation bring-up (2026-12-03,
+  found on the Orin with the M10).
+- Jazzy always launches `collision_monitor`, so `nav2_params.yaml` now carries
+  a `collision_monitor` section (footprint polygon + `/scan` source). The
+  smoother output is no longer remapped to the exec topic: `cmd_vel_smoothed`
+  feeds collision_monitor, and only its `cmd_vel` output is redirected. This
+  keeps collision monitoring in the velocity chain instead of bypassing it.
+  Ship a trimmed `navigation_launch_mobile.launch.py` (Jazzy 1.3.14 base) that drops
+  the unused `route_server` and `docking_server`. On the target both aborted
+  lifecycle bring-up, and this capability never calls them.
+- collision_monitor exposed a mount problem on 2026-12-03: with the M10 at
+  (-0.225, +0.200) inside the 0.66 x 0.60 chassis, the robot body fills
+  `-79..-33 deg` and `+122..+169 deg` below 0.35 m, so the monitor reports
+  `STOP (footprint)` even with no obstacle. A board at 0 deg did not change
+  the result. Relocate the sensor to a clear mount (or mask the self sectors)
+  before treating collision_monitor as usable. Jazzy's Scan source discards z,
+  so `min_height`/`max_height` are inert for a LaserScan.
+
+## [0.2.0] — 2026-12-02
+
+Admission and toolchain release. The capability is back inside the ecosystem
+admission surface after being held at the v0.3.0 pin: it now declares the
+`intent_source` class that interfaces v0.8.0 provides, and the repository is
+Jazzy-only.
+
 ### Changed
 
 - Moved the capability pin to `jcheng-interfaces` `>=0.3,<0.4` with contract
@@ -40,6 +70,19 @@ All notable changes to this project are documented here. Format based on
   system-side values are 200 ms freshness and a 300 ms lease deadman, both
   provisional; the envelope is documented as test-only pending the
   `base-intent-and-lease-holder` proposal.
+- Capability pin moved to `jcheng-interfaces` `>=0.8,<0.9`, contract hash
+  `sha256:bbaf1edc…`, and `safety.class` changed from `motion_source` to
+  `intent_source` (2026-12-02). This is an admission classification only: the
+  capability still publishes bounded intent and never gains motion authority, a
+  device handle or a motor topic. `BaseIntent` remains a proposal and the JSON
+  envelope stays repository-local and test-only.
+- Toolchain baseline moved from Humble to Jazzy (Ubuntu 24.04, Python 3.12) on
+  2026-12-02. The Humble robot-target CI job and the Python 3.10 contract run
+  were removed; the legacy ArmPi Ultra Pi 5 Humble container is frozen and
+  unsupported. `tf2_ros` static transforms use the Jazzy flag form, and the
+  Nav2 remap comments now describe Jazzy Nav2 1.3. Nav2 parameter values are
+  still the Humble 1.1.20 tuning and have not been re-validated on Jazzy
+  hardware.
 
 ### Added
 
@@ -61,6 +104,8 @@ All notable changes to this project are documented here. Format based on
 - Static hardware bring-up evidence (2026-11-25): `/scan` 10 Hz, `/odom` 10 Hz,
   `/map` 1 Hz, `map -> odom`, Nav2 lifecycle active; no motion.
   `evidence/20261125_static_bringup/README.md`.
+- `tests/test_contract.py` now pins the interfaces range in addition to the
+  contract hash, so a future repin cannot drift by hash alone.
 
 ### Fixed
 

@@ -13,13 +13,14 @@ Outputs (chassis intent, not motor commands):
 Nav2's velocity never reaches `/cmd_vel`:
 
   controller_server -> cmd_vel_nav -> velocity_smoother
+                    -> cmd_vel_smoothed -> collision_monitor
                     -> /jcheng/nav2/cmd_vel -> jcheng_base_intent
                     -> /jcheng/intent/base
 
-The Nav2 include is wrapped in a remap group. `/cmd_vel` and
-`cmd_vel_smoothed` are both redirected, and the internal controller/smoother
-hops keep their Nav2 1.1.20 remapping so the smoother chain is not bypassed.
-The intent node is the only publisher of `/jcheng/intent/base`.
+collision_monitor stays in the chain: the smoother output keeps its
+`cmd_vel_smoothed` name, and only collision_monitor's `cmd_vel` output is
+redirected to the scoped exec topic. The intent node is the only publisher of
+`/jcheng/intent/base`.
 
 The ROS domain is fixed to 42. `ROS_DOMAIN_ID` is set for every child process
 and a launch guard aborts on any other `domain:=` value. Domain isolation is
@@ -73,7 +74,6 @@ def _require_fixed_domain(context, *args, **kwargs):
 
 def generate_launch_description():
     pkg_share = get_package_share_directory('jcheng_mobile_bringup')
-    nav2_share = get_package_share_directory('nav2_bringup')
     slam_share = get_package_share_directory('slam_toolbox')
 
     params_file = LaunchConfiguration('params_file')
@@ -146,16 +146,17 @@ def generate_launch_description():
         DeclareLaunchArgument('base_frame', default_value='base_link'),
         DeclareLaunchArgument('odom_frame', default_value='odom'),
         DeclareLaunchArgument('laser_frame', default_value='laser_link'),
-        # Relative to base_link, not to the floor.
+        # Measured 2026-12-03 relative to base_link (the arm-mount centre,
+        # 1.35 m above the floor): M10 scan plane 370 mm above the floor.
         DeclareLaunchArgument(
-            'laser_x', default_value='0.12',
-            description='LiDAR x relative to base_link (PROVISIONAL)'),
+            'laser_x', default_value='-0.225',
+            description='LiDAR x relative to base_link (measured)'),
         DeclareLaunchArgument(
-            'laser_y', default_value='0.0',
-            description='LiDAR y relative to base_link (PROVISIONAL)'),
+            'laser_y', default_value='0.200',
+            description='LiDAR y relative to base_link (measured)'),
         DeclareLaunchArgument(
-            'laser_z', default_value='0.03',
-            description='LiDAR z relative to base_link (PROVISIONAL)'),
+            'laser_z', default_value='-0.980',
+            description='LiDAR z relative to base_link (measured)'),
         DeclareLaunchArgument(
             'laser_yaw', default_value='0.0',
             description='LiDAR yaw relative to base_link (+x forward)'),
@@ -167,16 +168,18 @@ def generate_launch_description():
             description='LiDAR roll relative to base_link'),
     ]
 
-    # Humble positional form: x y z yaw pitch roll parent child.
+    # Jazzy flag form: the positional x y z yaw pitch roll form was removed
+    # from tf2_ros' static_transform_publisher. Keep the flags explicit so a
+    # distro bump cannot silently reinterpret the arguments.
     laser_tf = Node(
         package='tf2_ros',
         executable='static_transform_publisher',
         name='base_link_to_laser_tf',
         output='screen',
         arguments=[
-            laser_x, laser_y, laser_z,
-            laser_yaw, laser_pitch, laser_roll,
-            base_frame, laser_frame,
+            '--x', laser_x, '--y', laser_y, '--z', laser_z,
+            '--yaw', laser_yaw, '--pitch', laser_pitch, '--roll', laser_roll,
+            '--frame-id', base_frame, '--child-frame-id', laser_frame,
         ],
         condition=IfCondition(publish_laser_tf),
     )
@@ -208,25 +211,25 @@ def generate_launch_description():
         condition=IfCondition(start_slam),
     )
 
-    # Nav2 1.1.20 navigation_launch.py remaps:
-    #   controller_server:  cmd_vel -> cmd_vel_nav
-    #   velocity_smoother:  cmd_vel -> cmd_vel_nav, cmd_vel_smoothed -> cmd_vel
-    #   behavior_server:    no cmd_vel remap (it publishes /cmd_vel directly)
-    # rcl applies the first matching rule, and SetRemap rules are passed before
-    # the node's own rules. The scoped rules keep the controller -> smoother
-    # chain intact; the final blanket rule catches the smoother output and the
-    # behavior server, so Nav2 never publishes /cmd_vel.
+    # Jazzy Nav2 1.3 chain:
+    #   controller_server --cmd_vel_nav--> velocity_smoother
+    #     --cmd_vel_smoothed--> collision_monitor --cmd_vel--> exec topic
+    # navigation_launch_mobile.launch.py keeps collision_monitor and drops the unused
+    # route/docking servers; Jazzy no longer remaps cmd_vel_smoothed -> cmd_vel.
+    # Do NOT redirect the smoother
+    # output: collision_monitor must consume cmd_vel_smoothed. The blanket
+    # /cmd_vel rule only catches collision_monitor's output (and any behavior
+    # fallback), so Nav2 never publishes /cmd_vel.
     nav2 = GroupAction(
         condition=IfCondition(start_nav2),
         actions=[
             SetRemap('controller_server:cmd_vel', 'cmd_vel_nav'),
             SetRemap('velocity_smoother:cmd_vel', 'cmd_vel_nav'),
-            SetRemap('velocity_smoother:cmd_vel_smoothed',
-                    '/jcheng/nav2/cmd_vel'),
             SetRemap('/cmd_vel', '/jcheng/nav2/cmd_vel'),
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
-                    os.path.join(nav2_share, 'launch', 'navigation_launch.py')),
+                    os.path.join(pkg_share, 'launch',
+                                 'navigation_launch_mobile.launch.py')),
                 launch_arguments={
                     'use_sim_time': use_sim_time,
                     'params_file': params_file,

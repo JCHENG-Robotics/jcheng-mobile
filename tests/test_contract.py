@@ -18,8 +18,9 @@ TOP_LEVEL = {
     "runtime",
 }
 CONTRACT_HASH = (
-    "sha256:8bc92d18a503ec54db443596eec232b5117f4c6d510f7493d4e107b93a5d3358"
+    "sha256:bbaf1edc9142c928443609fb8845ef21c79d2d131cac4761ab5f24be7eb817e3"
 )
+INTERFACES_RANGE = ">=0.8,<0.9"
 
 
 def test_top_level_fields():
@@ -38,13 +39,13 @@ def test_contract_hash_and_ranges():
     assert set(contract) == {"interfaces", "contract_hash", "system_api"}
     assert re.fullmatch(r"sha256:[0-9a-f]{64}", contract["contract_hash"])
     assert contract["contract_hash"] == CONTRACT_HASH
-    assert contract["interfaces"]
+    assert contract["interfaces"] == INTERFACES_RANGE
     assert contract["system_api"]
 
 
 def test_safety_scope_and_lease():
     safety = MANIFEST["safety"]
-    assert safety["class"] == "motion_source"
+    assert safety["class"] == "intent_source"
     assert safety["scopes"] == ["base"]
     assert safety["requires_lease"] is True
     assert 1 <= safety["max_rate_hz"] <= 20
