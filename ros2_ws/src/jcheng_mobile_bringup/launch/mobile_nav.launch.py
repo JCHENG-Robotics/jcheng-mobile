@@ -213,7 +213,7 @@ def generate_launch_description():
     # Jazzy Nav2 1.3 chain:
     #   controller_server --cmd_vel_nav--> velocity_smoother
     #     --cmd_vel_smoothed--> collision_monitor --cmd_vel--> exec topic
-    # navigation_launch_mobile.py keeps collision_monitor and drops the unused
+    # navigation_launch_mobile.launch.py keeps collision_monitor and drops the unused
     # route/docking servers; Jazzy no longer remaps cmd_vel_smoothed -> cmd_vel.
     # Do NOT redirect the smoother
     # output: collision_monitor must consume cmd_vel_smoothed. The blanket
@@ -228,7 +228,7 @@ def generate_launch_description():
             IncludeLaunchDescription(
                 PythonLaunchDescriptionSource(
                     os.path.join(pkg_share, 'launch',
-                                 'navigation_launch_mobile.py')),
+                                 'navigation_launch_mobile.launch.py')),
                 launch_arguments={
                     'use_sim_time': use_sim_time,
                     'params_file': params_file,

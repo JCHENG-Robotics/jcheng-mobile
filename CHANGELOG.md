@@ -18,7 +18,7 @@ All notable changes to this project are documented here. Format based on
   smoother output is no longer remapped to the exec topic: `cmd_vel_smoothed`
   feeds collision_monitor, and only its `cmd_vel` output is redirected. This
   keeps collision monitoring in the velocity chain instead of bypassing it.
-  Ship a trimmed `navigation_launch_mobile.py` (Jazzy 1.3.14 base) that drops
+  Ship a trimmed `navigation_launch_mobile.launch.py` (Jazzy 1.3.14 base) that drops
   the unused `route_server` and `docking_server`. On the target both aborted
   lifecycle bring-up, and this capability never calls them.
 
