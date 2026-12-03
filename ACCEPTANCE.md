@@ -1,14 +1,14 @@
 # Acceptance report — jcheng-mobile
 
-> Status: **partially verified (static)** as of 2026-12-02 for v0.2.0 with the
+> Status: **partially verified (static)** as of 2026-12-03 for v0.2.0 with the
 > `jcheng-interfaces` v0.8.0 pin, `safety.class: intent_source` and a Jazzy
-> baseline. The last hardware run remains 2026-11-25; the 2026-11-27 intent
-> port, the contract re-pin and the distro baseline change have not been
-> re-run on the robot.
+> baseline. The last hardware run is 2026-12-03 on the Orin (M10 + ICP + SLAM +
+> Nav2 static, no motion); motion, accuracy, lease and e-stop gates remain
+> unverified.
 > Operator: JerichoCheng. Reviewer: pending.
 > Scope: the capability contract, the no-hardware boundary, the offline build,
-> the launch/URDF configuration, and the 2026-11-25 static hardware bring-up
-> (no motion).
+> the launch/URDF configuration, and the 2026-11-25 (Pi 5) / 2026-12-03 (Orin)
+> static hardware bring-ups (no motion).
 > All offline gates pass; the static `/scan`, `/odom` and `/map` gates pass.
 > The capability is **not accepted for deployment**: motion, accuracy, lease and
 > e-stop gates are unverified. No motion command was sent.
@@ -17,7 +17,7 @@
 
 | Gate | Command | Level | Result | Evidence |
 |---|---|---|---|---|
-| Contract tests | `python3 -m pytest -q tests` | L0 | pass (50 tests, 2026-11-30) | `tests/test_contract.py` |
+| Contract tests | `python3 -m pytest -q tests` | L0 | pass (51 tests, 2026-12-03) | `tests/test_contract.py` |
 | No-hardware scan | `python3 -m pytest -q tests/test_no_hardware.py` | L0 | pass | `tests/test_no_hardware.py` |
 | ROS build (Jazzy) | `colcon build --packages-select jcheng_mobile_bringup` | L0 | local Jazzy build 2026-12-02; CI job is now Jazzy-only | `.github/workflows/ci.yml` |
 | URDF expansion | `xacro .../jcheng_mobile.urdf.xacro` | L0 | pass | CI `mobile-ci` |
@@ -25,6 +25,9 @@
 | M10 driver parameter cross-check | bench package check | L0 | pass | `jcheng-mobile-bench` (predecessor bench) |
 | Hardware `/scan` | 2026-11-25 static, Pi 5 | L5 | pass | `evidence/20261125_static_bringup/README.md` |
 | Hardware `/odom` + `/map` | 2026-11-25 static, Pi 5 | L5 | pass (static; no accuracy/motion claim) | same evidence |
+| Hardware `/scan` (Orin/Jazzy) | 2026-12-03 static, LSLIDAR M10 | L5 | pass: 9.99 Hz, 1000 points/frame, 0.36°, 12 m | `evidence/20261203_orin_static/README.md` |
+| Hardware `/odom` + `/map` + Nav2 (Orin) | 2026-12-03 static | L5 | pass: ICP 10 Hz (sub-mm static noise), `/map`, `Managed nodes are active` | same evidence |
+| VMR chassis telemetry cross-check | 2026-12-03 static | L5 | pass: odom/pose 20 Hz, active faults 0 (not a motion claim) | same evidence |
 | Motion / navigation | — | L5 | not run | — |
 
 ## 2. Verified claims

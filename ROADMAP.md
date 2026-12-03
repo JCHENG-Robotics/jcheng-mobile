@@ -17,9 +17,9 @@
 | No-hardware boundary scan | Complete | `tests/test_no_hardware.py` |
 | ICP odometry, SLAM and Nav2 configuration | Complete, offline | `ros2_ws/src/jcheng_mobile_bringup/` |
 | Build, xacro and launch description | Complete, offline | 2026-11-24 validation |
-| M10 `/scan` integration | Partially verified (static, 2026-11-25) | `evidence/20261125_static_bringup/README.md` |
+| M10 `/scan` integration | Verified on Orin (2026-12-03): 9.99 Hz, 1000 points, 0.36°, 12 m | `evidence/20261203_orin_static/README.md` |
 | Mount pose and footprint measurement | Not started | Placeholder values |
-| Static ICP odometry, SLAM and Nav2 | Partially verified (static, 2026-11-25) | `evidence/20261125_static_bringup/README.md` |
+| Static ICP odometry, SLAM and Nav2 | Verified on Orin (2026-12-03): ICP 10 Hz, `/map`, Nav2 active; motion/drift unverified | `evidence/20261203_orin_static/README.md` |
 | Navigation on hardware | Not started | — |
 | Motion through `jcheng-system` lease/deadman | Not started | Integration contract documented only |
 
@@ -29,8 +29,8 @@
 |---|---|---|---|---|
 | M0 | Contract-compliant skeleton | Complete (2026-11-24) | Contract and no-hardware tests pass | `tests/` |
 | M1 | Offline build and configuration | Complete (2026-11-24); Jazzy-only build 2026-12-02 | `colcon build`, `xacro`, launch description pass | CI `mobile-ci` (`mobile-gate` job) |
-| M2 | Hardware input validation | In progress: static `/scan` pass; mount pose pending | `/scan` at 10 Hz, calibrated mount pose, no duplicate TF | `evidence/20261125_static_bringup/README.md` |
-| M3 | Mapping and localization on hardware | In progress: static `/odom` + `/map` pass; motion/drift unverified | `/odom` and `/map` update; map matches the room | `evidence/20261125_static_bringup/README.md` |
+| M2 | Hardware input validation | In progress: Orin `/scan` pass; mount pose pending | `/scan` at 10 Hz, calibrated mount pose, no duplicate TF | `evidence/20261203_orin_static/README.md` |
+| M3 | Mapping and localization on hardware | In progress: Orin static `/odom` + `/map` + Nav2 pass; motion/drift unverified | `/odom` and `/map` update; map matches the room | `evidence/20261203_orin_static/README.md` |
 | M4 | Supervised navigation through the system boundary | Not started | Lease, deadman, e-stop and base limits enforced; supervised run | — |
 
 ## Next

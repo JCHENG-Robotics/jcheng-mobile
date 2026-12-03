@@ -128,11 +128,19 @@ python3 -m pytest -q tests
   `bt_navigator` active. At that time `/cmd_vel` had publishers but no base
   subscriber; the 2026-11-27 intent change removes that surface, but it has not
   been re-run on the robot.
+- **Orin/Jazzy static bring-up (2026-12-03, no motion):** LSLIDAR M10 on
+  `/dev/lslidar_m10` at 9.99 Hz / 1000 points / 0.36°, RTAB-Map ICP `/odom` at
+  9.99 Hz with sub-millimetre static noise, slam_toolbox `/map`, and
+  lifecycle_manager `Managed nodes are active`. The VMR chassis telemetry
+  published odom/pose at 20 Hz with no active exceptions. Mount pose and
+  footprint remain the same placeholders; nothing moved.
+  Evidence: [evidence/20261203_orin_static/README.md](evidence/20261203_orin_static/README.md).
 - **Motion unverified.** No base or arm motion; no accuracy claim. The LiDAR
   mount and footprint are still placeholders, and the driver/Nav2 packages live
-  in the stateful robot container.
+  in the target container/Orin.
 - Evidence:
-  [evidence/20261125_static_bringup/README.md](evidence/20261125_static_bringup/README.md).
+  [evidence/20261125_static_bringup/README.md](evidence/20261125_static_bringup/README.md),
+  [evidence/20261203_orin_static/README.md](evidence/20261203_orin_static/README.md).
 
 Full report: [ACCEPTANCE.md](ACCEPTANCE.md).
 
