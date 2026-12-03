@@ -146,16 +146,17 @@ def generate_launch_description():
         DeclareLaunchArgument('base_frame', default_value='base_link'),
         DeclareLaunchArgument('odom_frame', default_value='odom'),
         DeclareLaunchArgument('laser_frame', default_value='laser_link'),
-        # Relative to base_link, not to the floor.
+        # Measured 2026-12-03 relative to base_link (the arm-mount centre,
+        # 1.35 m above the floor): M10 scan plane 370 mm above the floor.
         DeclareLaunchArgument(
-            'laser_x', default_value='0.12',
-            description='LiDAR x relative to base_link (PROVISIONAL)'),
+            'laser_x', default_value='-0.225',
+            description='LiDAR x relative to base_link (measured)'),
         DeclareLaunchArgument(
-            'laser_y', default_value='0.0',
-            description='LiDAR y relative to base_link (PROVISIONAL)'),
+            'laser_y', default_value='0.200',
+            description='LiDAR y relative to base_link (measured)'),
         DeclareLaunchArgument(
-            'laser_z', default_value='0.03',
-            description='LiDAR z relative to base_link (PROVISIONAL)'),
+            'laser_z', default_value='-0.980',
+            description='LiDAR z relative to base_link (measured)'),
         DeclareLaunchArgument(
             'laser_yaw', default_value='0.0',
             description='LiDAR yaw relative to base_link (+x forward)'),

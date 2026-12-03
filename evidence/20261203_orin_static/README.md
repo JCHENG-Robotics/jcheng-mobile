@@ -40,10 +40,24 @@ python3 ~/ckw/src/mobile-baseline/baseline_probe.py --duration 30
 
 Raw summary: [baseline.json](baseline.json).
 
+## Measured geometry (2026-12-03)
+
+Datum `base_link` = arm-mount centre, 1.35 m above the floor.
+
+| Item | Value |
+|---|---|
+| M10 scan centre | (-0.225, +0.200, -0.980) m rel. base_link; 0.370 m above floor; yaw 0 |
+| Chassis outline | x in [-0.66, 0.00] m; y in [-0.30, +0.30] m |
+| base_link height | 1.35 m above floor |
+
+Applied to the launch laser arguments, the URDF and the Nav2/collision-monitor
+footprint. Chassis height, wheelbase/track/wheel diameter and the arm overhang
+are still unmeasured.
+
 ## Not verified
 
-- The M10 mount pose and the chassis footprint are still placeholders. Nav2 is
-  active but its costmaps/footprint are not yet the real robot.
+- Chassis height and wheel geometry are still placeholders; the 2D footprint
+  does not include any arm overhang.
 - No motion, no odometry drift comparison, no Nav2 behaviour in motion.
 - The chassis localization confidence is 0.00 even with `status=0`; do not
   treat it as a safety measurement.

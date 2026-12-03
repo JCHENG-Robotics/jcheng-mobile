@@ -7,10 +7,15 @@
   frozen manipulation repository's runtime model. Use this file for RViz,
   collision checks and a future simulator.
 
-  Not hardware-validated:
+  Measured 2026-12-03 relative to base_link (the arm-mount centre, 1.35 m
+  above the floor):
+  - chassis outline 0.66 m x 0.60 m, x in [-0.66, 0.00], y in [-0.30, 0.30];
+  - M10 scan centre (-0.225, +0.200, -0.980) m, yaw 0 deg.
+
+  Still not validated:
   - wheelbase / track / wheel diameter are vendor controller defaults;
-  - chassis length/width/height, arm-mount height and the LiDAR pose are
-    placeholders. Measure them before planning or navigating.
+  - chassis height and the URDF z layout are not measured (this file is for
+    RViz/simulation; Nav2 uses the footprint in nav2_params.yaml).
 
   Nav2 uses base_link as robot_base_frame. base_link is the arm-mount frame;
   the chassis hangs below it.
@@ -23,15 +28,17 @@
   <xacro:arg name="wheel_diameter" default="0.0965"/>
   <xacro:arg name="wheel_width" default="0.04"/>
 
-  <!-- PROVISIONAL: measure these. -->
-  <xacro:arg name="chassis_length" default="0.26"/>
-  <xacro:arg name="chassis_width" default="0.22"/>
+  <!-- Measured 2026-12-03 (outline and M10 pose); height/wheels provisional. -->
+  <xacro:arg name="chassis_length" default="0.66"/>
+  <xacro:arg name="chassis_width" default="0.60"/>
   <xacro:arg name="chassis_height" default="0.10"/>
+  <!-- Model-internal chassis-to-base offset for the wheel z formula; NOT the
+       measured 1.35 m arm-mount height. The URDF z layout stays provisional. -->
   <xacro:arg name="arm_mount_height" default="0.12"/>
   <xacro:arg name="chassis_dz" default="-0.05"/>
-  <xacro:arg name="laser_x" default="0.12"/>
-  <xacro:arg name="laser_y" default="0.0"/>
-  <xacro:arg name="laser_z" default="0.03"/>
+  <xacro:arg name="laser_x" default="-0.225"/>
+  <xacro:arg name="laser_y" default="0.200"/>
+  <xacro:arg name="laser_z" default="-0.980"/>
   <xacro:arg name="laser_yaw" default="0.0"/>
 
   <xacro:property name="wheelbase" value="${float('$(arg wheelbase)')}"/>
@@ -98,7 +105,8 @@
   <joint name="chassis_joint" type="fixed">
     <parent link="base_link"/>
     <child link="chassis_link"/>
-    <origin xyz="0 0 ${chassis_dz}" rpy="0 0 0"/>
+    <!-- Measured outline is x in [-chassis_length, 0] relative to base_link. -->
+    <origin xyz="${-chassis_length / 2.0} 0 ${chassis_dz}" rpy="0 0 0"/>
   </joint>
 
   <xacro:macro name="wheel" params="name x y">

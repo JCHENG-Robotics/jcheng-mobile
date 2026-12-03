@@ -18,7 +18,7 @@
 | ICP odometry, SLAM and Nav2 configuration | Complete, offline | `ros2_ws/src/jcheng_mobile_bringup/` |
 | Build, xacro and launch description | Complete, offline | 2026-11-24 validation |
 | M10 `/scan` integration | Verified on Orin (2026-12-03): 9.99 Hz, 1000 points, 0.36°, 12 m | `evidence/20261203_orin_static/README.md` |
-| Mount pose and footprint measurement | Not started | Placeholder values |
+| Mount pose and footprint measurement | Measured (2026-12-03): M10 (-0.225, +0.200, -0.980) m yaw 0; footprint x [-0.66, 0], y [-0.30, 0.30]; chassis height/wheels unmeasured | `evidence/20261203_orin_static/README.md` |
 | Static ICP odometry, SLAM and Nav2 | Verified on Orin (2026-12-03): ICP 10 Hz, `/map`, Nav2 active; motion/drift unverified | `evidence/20261203_orin_static/README.md` |
 | Navigation on hardware | Not started | — |
 | Motion through `jcheng-system` lease/deadman | Not started | Integration contract documented only |

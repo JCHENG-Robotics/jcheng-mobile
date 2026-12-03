@@ -8,8 +8,10 @@
 #   fake odometry lives here.
 # - Wheelbase 0.195 m, track 0.22 m, wheel diameter 0.0965 m are the vendor
 #   chassis-controller defaults, not independently tape-measured values.
-# - The footprint below and the LiDAR mount are PROVISIONAL. Measure the
-#   chassis corners and the LiDAR pose before driving.
+# - Footprint and LiDAR mount were measured 2026-12-03 relative to base_link
+#   (arm-mount centre): chassis 0.66 x 0.60 m with x in [-0.66, 0.00] and
+#   y in [-0.30, 0.30]; M10 at (-0.225, +0.200, -0.980) m, yaw 0. Chassis
+#   height and wheel geometry are still unmeasured.
 # - The system/hardware layer enforces the base cap (duty 60 ~= 0.33 m/s);
 #   these limits stay below it.
 # - Scan source: LSLIDAR M10 (/scan, 10 Hz, 0.36 deg point spacing). The
@@ -155,9 +157,9 @@ local_costmap:
       width: 3
       height: 3
       resolution: 0.05
-      # PROVISIONAL footprint in base_link (arm-mount) frame; measure the
-      # real chassis corners. Front is +x. The D435i sits at x ~= +0.145.
-      footprint: "[[-0.10, -0.13], [0.16, -0.13], [0.16, 0.13], [-0.10, 0.13]]"
+      # Measured 2026-12-03 in base_link (arm-mount) frame. Front is +x; the
+      # arm mount is at the front edge (x = 0), the chassis extends rearward.
+      footprint: "[[-0.66, -0.30], [0.0, -0.30], [0.0, 0.30], [-0.66, 0.30]]"
       plugins: ["obstacle_layer", "inflation_layer"]
       obstacle_layer:
         plugin: "nav2_costmap_2d::ObstacleLayer"
@@ -189,7 +191,7 @@ global_costmap:
       use_sim_time: false
       resolution: 0.05
       track_unknown_space: true
-      footprint: "[[-0.10, -0.13], [0.16, -0.13], [0.16, 0.13], [-0.10, 0.13]]"
+      footprint: "[[-0.66, -0.30], [0.0, -0.30], [0.0, 0.30], [-0.66, 0.30]]"
       plugins: ["static_layer", "obstacle_layer", "inflation_layer"]
       static_layer:
         plugin: "nav2_costmap_2d::StaticLayer"
@@ -289,7 +291,7 @@ velocity_smoother:
 # Jazzy navigation_launch.py always starts collision_monitor and requires
 # observation_sources. It sits between the velocity smoother and the intent
 # topic, so it must be configured instead of skipped. The footprint polygon is
-# the same PROVISIONAL footprint as the costmaps; measure it before motion.
+# the same measured 2026-12-03 footprint as the costmaps.
 collision_monitor:
   ros__parameters:
     use_sim_time: false
@@ -305,7 +307,7 @@ collision_monitor:
     polygons: ["footprint"]
     footprint:
       type: polygon
-      points: "[[-0.10, -0.13], [0.16, -0.13], [0.16, 0.13], [-0.10, 0.13]]"
+      points: "[[-0.66, -0.30], [0.0, -0.30], [0.0, 0.30], [-0.66, 0.30]]"
       action_type: stop
       enabled: true
     observation_sources: ["scan"]

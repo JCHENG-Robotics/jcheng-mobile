@@ -73,8 +73,10 @@ jcheng-mobile/
   environment.
 - A `/scan` publisher owned by the system/hardware layer. The M10 driver is
   not part of this repository.
-- Measured LiDAR mount pose and chassis footprint before any real navigation.
-  The values in the URDF/launch/Nav2 configs are **provisional**.
+- LiDAR mount pose and chassis footprint are **measured** as of 2026-12-03
+  (base_link datum = arm-mount centre, 1.35 m above the floor): M10 at
+  (-0.225, +0.200, -0.980) m with yaw 0; chassis 0.66 x 0.60 m with x in
+  [-0.66, 0.00]. Chassis height and wheel geometry remain provisional.
 
 ## Build and run
 

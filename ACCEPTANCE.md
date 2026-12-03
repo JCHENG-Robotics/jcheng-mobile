@@ -47,7 +47,7 @@
 
 | Item | Reason | Risk |
 |---|---|---|
-| Mount pose and footprint | Values are placeholders (`laser_x=0.12`, `y=0`, `z=0.03`, `yaw=0`) | Odometry, costmaps and TF are wrong before measurement |
+| Mount pose and footprint | Measured 2026-12-03: M10 (-0.225, +0.200, -0.980) m, yaw 0; footprint x [-0.66, 0], y [-0.30, 0.30]. Chassis height, wheel geometry and arm overhang remain unmeasured | The 2D footprint may under-cover the arm overhang; URDF z layout is approximate |
 | Motion, navigation and drift | Static only; no motion or accuracy run | `/jcheng/intent/base` intent and localization are unproven in motion |
 | `/odom` accuracy and drift | Not measured | Navigation would trust unbounded drift |
 | `/map` correctness | Not measured | An unknown or empty map must be treated as no-go |
@@ -64,10 +64,11 @@
 - An empty or unknown map is no-go, not free space.
 - No hardware e-stop, brake or bumper exists in this repository or the base
   platform.
-- The mount and footprint values must be measured before any navigation
-  attempt.
-- The 2026-11-25 static run used the placeholder LiDAR pose; the reported
-  `/odom` and `/map` results validate the graph, not accuracy.
+- The mount and footprint were measured 2026-12-03; chassis height and wheel
+  geometry remain provisional, and the 2D footprint does not include any arm
+  overhang.
+- The 2026-11-25 static run used the placeholder LiDAR pose; the 2026-12-03
+  Orin run used the measured pose, but still validates the graph, not accuracy.
 - The 2026-11-25 run predates the 2026-11-27 intent port, the 2026-12-02
   v0.8.0 contract re-pin and the Jazzy baseline; those changes are covered by
   offline tests only.
