@@ -29,6 +29,19 @@ the internal `/jcheng/nav2/cmd_vel`, validated by the intent node and
 republished on `/jcheng/intent/base`; `/cmd_vel` is never published. The static
 scan in `tests/test_no_hardware.py` enforces the device boundary.
 
+## Target architecture on the VMR/Ti5 (2026-12-04)
+
+The owner chose **mobile-owned navigation** for the Ti5/VMR robot:
+
+- the M10 + RTAB-Map ICP + slam_toolbox + Nav2 run on the Orin and own
+  `map -> odom -> base_link`;
+- the VMR chassis is the executor: only the lease-gated base intent reaches it
+  (`/jcheng/base/exec` -> `vmr_base_executor` -> `VMR_setRobotTwist`); the
+  chassis's own map navigation is not used for autonomous goals;
+- VMR telemetry is read-only and runs with `publish_tf:=false` and
+  `publish_map_odom:=false`; its localization is a cross-check topic;
+- the SG1-SG4 chassis safety scanners remain the low-level safety layer.
+
 `/jcheng/intent/base` is a provisional, **test-only** envelope, not a
 `jcheng-interfaces` contract; it stays provisional until the
 `base-intent-and-lease-holder` proposal is accepted and tagged. The

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Changed
+
+- Navigation authority on the Ti5/VMR (2026-12-04): mobile owns Nav2 and the
+  `map -> odom -> base_link` TF tree; the VMR chassis is the executor and its
+  own map navigation is not used for autonomous goals. Telemetry is read-only
+  and must run with `publish_tf:=false` and `publish_map_odom:=false`.
+
 ### Fixed
 
 - Nav2 parameter plugin names now use the Jazzy pluginlib class form:

@@ -40,6 +40,15 @@ python3 ~/ckw/src/mobile-baseline/baseline_probe.py --duration 30
 
 Raw summary: [baseline.json](baseline.json).
 
+## Navigation authority decision (2026-12-04)
+
+The owner chose **mobile-owned navigation** on the Ti5/VMR: M10 + ICP +
+slam_toolbox + Nav2 on the Orin own `map -> odom -> base_link`; the VMR
+chassis is the executor and its own map navigation is not used for autonomous
+goals. VMR telemetry runs read-only with `publish_tf:=false` and
+`publish_map_odom:=false`; its localization is a cross-check topic. SG1-SG4
+chassis safety scanners remain the low-level safety layer.
+
 ## Measured geometry (2026-12-03)
 
 Datum `base_link` = arm-mount centre, 1.35 m above the floor.
