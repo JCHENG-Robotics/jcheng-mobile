@@ -1,6 +1,6 @@
 # Acceptance report — jcheng-mobile
 
-> Status: **partially verified (static)** as of 2026-12-03 for v0.2.0 with the
+> Status: **partially verified (static)** as of 2026-12-06 for v0.2.0 with the
 > `jcheng-interfaces` v0.8.0 pin, `safety.class: intent_source` and a Jazzy
 > baseline. The last hardware run is 2026-12-03 on the Orin (M10 + ICP + SLAM +
 > Nav2 static, no motion); motion, accuracy, lease and e-stop gates remain
@@ -28,6 +28,9 @@
 | Hardware `/scan` (Orin/Jazzy) | 2026-12-03 static, LSLIDAR M10 | L5 | pass: 9.99 Hz, 1000 points/frame, 0.36°, 12 m | `evidence/20261203_orin_static/README.md` |
 | Hardware `/odom` + `/map` + Nav2 (Orin) | 2026-12-03 static | L5 | pass: ICP 10 Hz (sub-mm static noise), `/map`, `Managed nodes are active` | same evidence |
 | VMR chassis telemetry cross-check | 2026-12-03 static | L5 | pass: odom/pose 20 Hz, active faults 0 (not a motion claim) | same evidence |
+| Measured geometry applied (Jazzy) | 2026-12-03 static | L5 | pass: TF `base_link -> laser_link` = (-0.225, 0.200, -0.980); footprint 0.66 x 0.60 m; inflation 0.75 m; Nav2 lifecycle active | same evidence |
+| Planner-only path (Jazzy) | 2026-12-03 static | L5 | pass: `ComputePathToPose` succeeded, `error_code=0`, 1.01 ms; path not executed | same evidence |
+| Collision monitor (Jazzy) | 2026-12-03 static | L5 | stoppable but **unusable**: self-occluded M10 reports `STOP (footprint)` with no obstacle; board test inconclusive | same evidence |
 | Motion / navigation | — | L5 | not run | — |
 
 ## 2. Verified claims
@@ -42,6 +45,9 @@
 | The launch description starts no motor bridge | L0 | `mobile_nav.launch.py` review; no vendor publisher |
 | Static `/scan` at 10 Hz, frame `laser_link`, 0.36° spacing | L5 | `evidence/20261125_static_bringup/README.md` |
 | Static ICP `/odom` at 10 Hz and `map -> odom`; Nav2 lifecycle active | L5 | same evidence |
+| Jazzy Nav2 accepts `::` pluginlib class names, auto-discovers BT plugins, and configures the trimmed launch without route/docking | L1 | `nav2_params.yaml`; `launch/`; `tests/test_launch.py` |
+| CPU-only planner produces a valid path on the live SLAM map | L5 | `evidence/20261203_orin_static/README.md` |
+| The measured M10 pose is reflected exactly in TF and the costmap footprint/inflation | L5 | same evidence |
 
 ## 3. Not verified
 
@@ -53,7 +59,8 @@
 | `/map` correctness | Not measured | An unknown or empty map must be treated as no-go |
 | Lease, deadman and base limits at runtime | No system-layer integration run | `/jcheng/intent/base` is unproven as intent |
 | Intent channel on the robot | 2026-11-25 static evidence predates the 2026-11-27 intent port; no re-run | The `/cmd_vel` removal and lease gate are static-only |
-| Jazzy Nav2 parameters | The build is Jazzy, but the parameter values were tuned on Humble Nav2 1.1.20 and have not been validated on Jazzy hardware | Jazzy Nav2 behaviour is unknown |
+| Jazzy Nav2 parameter values | The plugin names/launch are migrated to Jazzy, but costmap/controller values are still the Humble 1.1.20 tuning and have not been validated in Jazzy motion | Jazzy Nav2 behaviour in motion is unknown |
+| Collision monitor as a safety function | The monitor configures, but the current self-occluded mount reports `STOP (footprint)` with no obstacle; the height band does not filter a LaserScan, and a board test was inconclusive | It cannot be used as an obstacle stop until relocated or masked |
 | Same-host liveness (200 ms freshness / 300 ms deadman) | System values are provisional; no integration run | A cross-host deployment would compare unrelated monotonic clocks |
 | Physical e-stop and motor bridge | Outside this repository | No safety-rated stop |
 
@@ -88,7 +95,7 @@
 
 | Role | Name | Date |
 |---|---|---|
-| Operator | JerichoCheng | 2026-11-30 |
+| Operator | JerichoCheng | 2026-12-06 |
 | Reviewer | pending | — |
 
 ## 6. Machine-readable report

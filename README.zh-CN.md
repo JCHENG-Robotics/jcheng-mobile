@@ -2,9 +2,10 @@
 
 **简体中文** | [English](README.md)
 
-> **状态：实验性 / 静态接入部分验证（2026-11-25）；运动未验证。v0.2.0 将契约 pin
-> 迁移到 `jcheng-interfaces` v0.8.0 并声明 `intent_source`；生态基线自 2026-12-02
-> 起为 Jazzy。自 2026-11-25 起没有新的硬件运行。** 本仓库是 JCHENG 生态的 L3 移动底盘能力。
+> **状态：实验性 / 静态接入部分验证（2026-11-25 Pi 5 Humble；2026-12-03 Orin
+> Jazzy）；运动未验证。v0.2.0 将契约 pin 迁移到 `jcheng-interfaces` v0.8.0 并声明
+> `intent_source`；生态基线自 2026-12-02 起为 Jazzy。Jazzy Nav2 迁移与实测
+> M10/底盘轮廓已应用，但导航尚未在运动下运行。** 本仓库是 JCHENG 生态的 L3 移动底盘能力。
 > 它消费 2D 激光扫描，估计真实激光里程计、建图并发布底盘意图。它**不**打开设备、
 > 不驱动电机、不伪造里程计。
 > 本文为英文主文档的中文对照；如有歧义，以英文版为准。
@@ -62,8 +63,9 @@ jcheng-mobile/
 - 目标环境安装 `ros-jazzy-nav2-bringup`、`ros-jazzy-nav2-mppi-controller`、
   `ros-jazzy-slam-toolbox`、`ros-jazzy-rtabmap-odom`。
 - 由系统/硬件层拥有的 `/scan` 发布者。M10 驱动不属于本仓库。
-- 真实导航前必须实测 LiDAR 安装位姿与底盘轮廓。URDF/launch/Nav2 配置中的
-  数值是**暂定值**。
+- LiDAR 安装位姿与底盘轮廓已于 2026-12-03 **实测**（base_link 基准 = 机械臂
+  安装中心，离地 1.35 m）：M10 位于 (-0.225, +0.200, -0.980) m，yaw 0；
+  底盘 0.66 x 0.60 m，x 范围 [-0.66, 0.00]。底盘高度与轮系几何仍为暂定值。
 
 ## 构建与运行
 
@@ -72,13 +74,22 @@ colcon build --base-paths ros2_ws/src --packages-select jcheng_mobile_bringup
 source install/setup.bash
 
 ros2 launch jcheng_mobile_bringup mobile_nav.launch.py \
-  laser_x:=0.12 laser_y:=0.0 laser_z:=0.03 laser_yaw:=0.0 \
   lease_id:=<系统授予的租约> holder:=jcheng-mobile
 ```
 
 如果系统层已经发布 `base_link -> laser_link`，传入 `publish_laser_tf:=false`
-以避免重复 TF。分阶段检查可用 `start_slam:=false` 或 `start_nav2:=false`。
-`domain` 固定为 42：launch 会设置 `ROS_DOMAIN_ID=42`，其他取值直接中止。
+以避免重复 TF。launch 默认值现使用 2026-12-03 实测位姿（`laser_x=-0.225`、
+`laser_y=0.200`、`laser_z=-0.980`、`laser_yaw=0`）。分阶段检查可用
+`start_slam:=false` 或 `start_nav2:=false`。`domain` 固定为 42：launch 会设置
+`ROS_DOMAIN_ID=42`，其他取值直接中止。
+
+Jazzy 迁移使用 `nav2_navfn_planner::NavfnPlanner` 与 `nav2_behaviors::*`
+类名，BT 插件列表留空以启用 Jazzy 自动发现，并将 `collision_monitor` 保留在
+速度链中（`cmd_vel_smoothed` -> monitor -> `/jcheng/nav2/cmd_vel`）；同时运行
+裁剪后的 `navigation_launch_mobile.launch.py`，不启动 `route_server` 与
+`docking_server`。collision_monitor 的高度带仅为文档说明（Jazzy 的 Scan 源丢弃
+z），且当前 M10 安装自遮挡：无障碍时也会报 `STOP (footprint)`，因此在移动
+传感器或屏蔽自身扇区前不可用。
 
 launch 不启动电机桥，也不发布 `/cmd_vel`。只有在提供租约且 Nav2 输入新鲜时，
 才会发布 `/jcheng/intent/base`；系统层必须先应用自己的租约、deadman、急停与
@@ -111,9 +122,20 @@ python3 -m pytest -q tests
   `controller_server` / `planner_server` / `bt_navigator` 均为 active；
   当时 `/cmd_vel` 有发布者但没有底盘订阅者。2026-11-27 的 intent 改造移除了
   该表面，但尚未在机器上重新验证。
-- **运动未验证。** 没有底盘/机械臂运动，也没有精度结论；LiDAR 安装位与底盘
-  轮廓仍是占位值，驱动/Nav2 包只存在于有状态的机器人容器中。
-- 证据：[evidence/20261125_static_bringup/README.md](evidence/20261125_static_bringup/README.md)。
+- **Orin/Jazzy 静态接入（2026-12-03，无运动）：** LSLIDAR M10（`/dev/lslidar_m10`）
+  9.99 Hz / 1000 点 / 0.36°，RTAB-Map ICP `/odom` 9.99 Hz、静态噪声亚毫米，
+  slam_toolbox `/map`，lifecycle_manager `Managed nodes are active`。VMR 底盘
+  遥测以 20 Hz 发布 odom/pose，无 active 异常。仅规划器 `ComputePathToPose`
+  成功（1.01 ms，未执行路径）。2026-12-03 实测安装位/轮廓已应用，TF 检查结果为
+  精确的 (-0.225, 0.200, -0.980)；没有运动。
+  证据：[evidence/20261203_orin_static/README.md](evidence/20261203_orin_static/README.md)。
+- **collision_monitor 暂不可用（2026-12-03）：** 按实测安装位，M10 自遮挡，
+  无障碍时 `collision_monitor` 仍报 `STOP (footprint)`（194/827 点位于自身扇区）。
+  必须先移动传感器或屏蔽自身扇区。
+- **运动未验证。** 没有底盘/机械臂运动，也没有精度结论；底盘高度、轴距/轮距/
+  轮径与机械臂外伸仍未测量，驱动/Nav2 包只存在于目标 Orin 上。
+- 证据：[evidence/20261125_static_bringup/README.md](evidence/20261125_static_bringup/README.md)、
+  [evidence/20261203_orin_static/README.md](evidence/20261203_orin_static/README.md)。
 
 完整报告：[ACCEPTANCE.md](ACCEPTANCE.md)。
 
