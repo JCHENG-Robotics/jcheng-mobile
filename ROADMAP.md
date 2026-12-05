@@ -1,9 +1,13 @@
 # jcheng-mobile roadmap
 
-> Status: **v0.2.0** as of 2026-12-02. The capability contract and offline
-> stack are complete; the pin moved to `jcheng-interfaces` v0.8.0 with
-> `safety.class: intent_source`, and the ecosystem baseline is Jazzy.
-> Static hardware bring-up is partially verified; motion has not started.
+> Status: **v0.2.0** as of 2026-12-02; progress synced to 2026-12-06. The
+> capability contract and offline stack are complete; the pin moved to
+> `jcheng-interfaces` v0.8.0 with `safety.class: intent_source`, and the
+> ecosystem baseline is Jazzy. The Jazzy Nav2 migration (class names, BT
+> auto-discovery, collision_monitor chain, trimmed launch) and the measured
+> M10/footprint/inflation values are applied. Static hardware bring-up is
+> partially verified on the Pi 5 (2026-11-25) and Orin (2026-12-03); motion has
+> not started, and collision_monitor is blocked by sensor self-occlusion.
 
 ## Current state
 
@@ -16,10 +20,12 @@
 | Lease-gated intent channel on `main` | Complete, offline/static (2026-11-27) | `jcheng_mobile_bringup/intent_node.py`; `tests/test_intent*.py` |
 | No-hardware boundary scan | Complete | `tests/test_no_hardware.py` |
 | ICP odometry, SLAM and Nav2 configuration | Complete, offline | `ros2_ws/src/jcheng_mobile_bringup/` |
+| Jazzy Nav2 migration | Complete, offline/static (2026-12-03): `::` class names, BT auto-discovery, collision_monitor in the chain, trimmed `navigation_launch_mobile.launch.py` | `config/nav2_params.yaml`; `launch/`; `tests/test_launch.py` |
 | Build, xacro and launch description | Complete, offline | 2026-11-24 validation |
 | M10 `/scan` integration | Verified on Orin (2026-12-03): 9.99 Hz, 1000 points, 0.36°, 12 m | `evidence/20261203_orin_static/README.md` |
-| Mount pose and footprint measurement | Measured (2026-12-03): M10 (-0.225, +0.200, -0.980) m yaw 0; footprint x [-0.66, 0], y [-0.30, 0.30]; chassis height/wheels unmeasured | `evidence/20261203_orin_static/README.md` |
-| Static ICP odometry, SLAM and Nav2 | Verified on Orin (2026-12-03): ICP 10 Hz, `/map`, Nav2 active; motion/drift unverified | `evidence/20261203_orin_static/README.md` |
+| Mount pose, footprint and inflation | Measured/applied (2026-12-03): M10 (-0.225, +0.200, -0.980) m yaw 0; footprint x [-0.66, 0], y [-0.30, 0.30]; inflation 0.75 m; chassis height/wheels unmeasured | `nav2_params.yaml`; `evidence/20261203_orin_static/README.md` |
+| Static ICP odometry, SLAM and Nav2 | Verified on Orin (2026-12-03): ICP 10 Hz, `/map`, Nav2 active; planner-only path succeeded; motion/drift unverified | `evidence/20261203_orin_static/README.md` |
+| Collision monitor on hardware | Configured/active but blocked (2026-12-03): self-occluded M10 reports `STOP (footprint)` with no obstacle; relocate or mask | `evidence/20261203_orin_static/README.md` |
 | Navigation on hardware | Not started | — |
 | Motion through `jcheng-system` lease/deadman | Not started | Integration contract documented only |
 
@@ -29,16 +35,17 @@
 |---|---|---|---|---|
 | M0 | Contract-compliant skeleton | Complete (2026-11-24) | Contract and no-hardware tests pass | `tests/` |
 | M1 | Offline build and configuration | Complete (2026-11-24); Jazzy-only build 2026-12-02 | `colcon build`, `xacro`, launch description pass | CI `mobile-ci` (`mobile-gate` job) |
-| M2 | Hardware input validation | In progress: Orin `/scan` pass; mount pose pending | `/scan` at 10 Hz, calibrated mount pose, no duplicate TF | `evidence/20261203_orin_static/README.md` |
+| M2 | Hardware input validation | In progress: Orin `/scan` pass and measured mount applied; chassis height/wheels pending | `/scan` at 10 Hz, calibrated mount pose, no duplicate TF | `evidence/20261203_orin_static/README.md` |
 | M3 | Mapping and localization on hardware | In progress: Orin static `/odom` + `/map` + Nav2 pass; motion/drift unverified | `/odom` and `/map` update; map matches the room | `evidence/20261203_orin_static/README.md` |
 | M4 | Supervised navigation through the system boundary | Not started | Lease, deadman, e-stop and base limits enforced; supervised run | — |
 
 ## Next
 
-1. **M2 — finish the hardware input.** `/scan` and the static TF pass; measure
-   the LiDAR mount pose (`laser_x/y/z/yaw`) and the chassis footprint, then
-   replace the provisional URDF/Nav2 values. Prerequisites: the
-   system/hardware layer owns the driver and `/scan`.
+1. **M2 — finish the hardware input.** `/scan`, the static TF and the measured
+   mount/footprint pass; chassis height, wheelbase/track/wheel diameter and the
+   arm overhang remain unmeasured. Relocate the M10 or mask the self sectors
+   before using `collision_monitor`. Prerequisites: the system/hardware layer
+   owns the driver and `/scan`.
 2. **M3 — validate odometry and mapping in motion.** The static graph passes;
    now confirm ICP odometry does not drift unbounded in a short supervised run
    and that `map -> odom -> base_link` stays consistent.

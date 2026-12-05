@@ -6,28 +6,49 @@ All notable changes to this project are documented here. Format based on
 
 ## [Unreleased]
 
+### Added
+
+- Measured M10 mount and chassis geometry (2026-12-03): M10 at
+  (-0.225, +0.200, -0.980) m, yaw 0, relative to the arm-mount `base_link`
+  datum; chassis 0.66 x 0.60 m (x [-0.66, 0.00]). Applied to the launch laser
+  arguments, the URDF, the costmap footprint and the collision-monitor
+  polygon; inflation raised to 0.75 m (>= the 0.738 m circumscribed radius).
+  Chassis height, wheelbase/track/wheel diameter and the arm overhang remain
+  unmeasured.
+- Orin/Jazzy static bring-up evidence (2026-12-03, no motion): M10 9.99 Hz /
+  1000 points, ICP odometry 9.99 Hz with sub-millimetre static noise, SLAM map,
+  Nav2 lifecycle active, VMR telemetry 20 Hz, active faults 0. A planner-only
+  `ComputePathToPose` succeeded (1.01 ms) and was not executed.
+
 ### Fixed
 
 - Nav2 parameter plugin names now use the Jazzy pluginlib class form:
   `nav2_navfn_planner::NavfnPlanner` and `nav2_behaviors::{Spin,BackUp,
   DriveOnHeading,Wait}`. The Humble slash form made `planner_server` fail to
   configure on Nav2 1.3.14 and aborted the navigation bring-up (2026-12-03,
-  found on the Orin with the M10).
+  found on the Orin with the M10). The BT `plugin_lib_names` list is left empty
+  so Jazzy auto-discovers its plugin set instead of conflicting on duplicate
+  `ComputePathToPose` IDs.
+- Jazzy starts `docking_server` and `route_server` from
+  `navigation_launch.py`; without their parameter sections lifecycle configure
+  failed and aborted bring-up. `nav2_params.yaml` adds the Jazzy
+  docking/route parameter sections (upstream defaults; the capability never
+  calls them), and the trimmed `navigation_launch_mobile.launch.py` omits the
+  two servers. The launch file is named `*.launch.py` so `setup.py` installs it.
 - Jazzy always launches `collision_monitor`, so `nav2_params.yaml` now carries
   a `collision_monitor` section (footprint polygon + `/scan` source). The
   smoother output is no longer remapped to the exec topic: `cmd_vel_smoothed`
   feeds collision_monitor, and only its `cmd_vel` output is redirected. This
   keeps collision monitoring in the velocity chain instead of bypassing it.
-  Ship a trimmed `navigation_launch_mobile.launch.py` (Jazzy 1.3.14 base) that drops
-  the unused `route_server` and `docking_server`. On the target both aborted
-  lifecycle bring-up, and this capability never calls them.
 - collision_monitor exposed a mount problem on 2026-12-03: with the M10 at
   (-0.225, +0.200) inside the 0.66 x 0.60 chassis, the robot body fills
   `-79..-33 deg` and `+122..+169 deg` below 0.35 m, so the monitor reports
   `STOP (footprint)` even with no obstacle. A board at 0 deg did not change
   the result. Relocate the sensor to a clear mount (or mask the self sectors)
   before treating collision_monitor as usable. Jazzy's Scan source discards z,
-  so `min_height`/`max_height` are inert for a LaserScan.
+  so `min_height`/`max_height` are inert for a LaserScan. The `collision_monitor`
+  height band was also corrected to the M10 plane (-1.20..-0.70 m); with the
+  old 0.15..2.0 m band it filtered every point.
 
 ## [0.2.0] — 2026-12-02
 
