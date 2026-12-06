@@ -2,13 +2,14 @@
 
 **English** | [简体中文](README.zh-CN.md)
 
-> **STATUS: EXPERIMENTAL / STATIC BRING-UP PARTIALLY VERIFIED (2026-11-25);
-> motion unverified. v0.2.0 moves the contract pin to `jcheng-interfaces`
-> v0.8.0 and declares `intent_source`; the ecosystem baseline is Jazzy as of
-> 2026-12-02. No new hardware run has happened since 2026-11-25.** This is the L3 mobile-base
-> capability for the JCHENG ecosystem. It consumes a 2D LiDAR scan, estimates
-> real laser odometry, maps, and publishes chassis intent. It does **not** open
-> devices, drive motors, or fabricate odometry.
+> **STATUS: EXPERIMENTAL / STATIC BRING-UP PARTIALLY VERIFIED (2026-11-25 Pi 5
+> Humble; 2026-12-03 Orin Jazzy); motion unverified. v0.2.0 moves the contract
+> pin to `jcheng-interfaces` v0.8.0 and declares `intent_source`; the ecosystem
+> baseline is Jazzy as of 2026-12-02. The Jazzy Nav2 migration and the measured
+> M10/footprint geometry are applied, but navigation has not run in motion.**
+> This is the L3 mobile-base capability for the JCHENG ecosystem. It consumes a
+> 2D LiDAR scan, estimates real laser odometry, maps, and publishes chassis
+> intent. It does **not** open devices, drive motors, or fabricate odometry.
 > English canonical; the Chinese README is a translation.
 
 ## Scope and boundary
@@ -57,7 +58,8 @@ jcheng-mobile/
 ├── LICENSE
 └── ros2_ws/src/jcheng_mobile_bringup/
     ├── launch/mobile_nav.launch.py # ICP odom + SLAM + Nav2; no hardware drivers
-    ├── config/nav2_params.yaml     # MPPI Omni, costmaps, velocity smoother
+    ├── launch/navigation_launch_mobile.launch.py # trimmed Jazzy Nav2 chain (no route/docking)
+    ├── config/nav2_params.yaml     # MPPI Omni, costmaps, collision_monitor
     ├── config/slam_toolbox.yaml    # online-async mapping
     ├── config/icp_odometry.yaml    # real laser odometry, /scan -> /odom
     └── urdf/jcheng_mobile.urdf.xacro
@@ -85,14 +87,25 @@ colcon build --base-paths ros2_ws/src --packages-select jcheng_mobile_bringup
 source install/setup.bash
 
 ros2 launch jcheng_mobile_bringup mobile_nav.launch.py \
-  laser_x:=0.12 laser_y:=0.0 laser_z:=0.03 laser_yaw:=0.0 \
   lease_id:=<granted-lease> holder:=jcheng-mobile
 ```
 
 If the system layer already publishes `base_link -> laser_link`, pass
-`publish_laser_tf:=false` to avoid duplicate TF. Use `start_slam:=false` or
-`start_nav2:=false` for staged checks. `domain` is fixed to 42: the launch sets
-`ROS_DOMAIN_ID=42` and aborts on any other value.
+`publish_laser_tf:=false` to avoid duplicate TF. The launch defaults now use the
+measured 2026-12-03 pose (`laser_x=-0.225`, `laser_y=0.200`, `laser_z=-0.980`,
+`laser_yaw=0`). Use `start_slam:=false` or `start_nav2:=false` for staged
+checks. `domain` is fixed to 42: the launch sets `ROS_DOMAIN_ID=42` and aborts on
+any other value.
+
+The Jazzy migration uses `nav2_navfn_planner::NavfnPlanner` and
+`nav2_behaviors::*` class names, leaves the BT plugin list empty for Jazzy
+auto-discovery, keeps `collision_monitor` in the velocity chain
+(`cmd_vel_smoothed` -> monitor -> `/jcheng/nav2/cmd_vel`), and runs the trimmed
+`navigation_launch_mobile.launch.py` without `route_server` or `docking_server`.
+The collision-monitor height band is documentation only (Jazzy's Scan source
+discards z), and the current M10 mount is self-occluded: the monitor reports
+`STOP (footprint)` with no obstacle, so it is not usable until the sensor is
+relocated or the self sectors are masked.
 
 The launch starts no motor bridge and publishes no `/cmd_vel`. It publishes
 `/jcheng/intent/base` only while a lease is supplied and Nav2 input is fresh;
@@ -134,12 +147,18 @@ python3 -m pytest -q tests
   `/dev/lslidar_m10` at 9.99 Hz / 1000 points / 0.36°, RTAB-Map ICP `/odom` at
   9.99 Hz with sub-millimetre static noise, slam_toolbox `/map`, and
   lifecycle_manager `Managed nodes are active`. The VMR chassis telemetry
-  published odom/pose at 20 Hz with no active exceptions. Mount pose and
-  footprint remain the same placeholders; nothing moved.
+  published odom/pose at 20 Hz with no active exceptions. Planner-only
+  `ComputePathToPose` succeeded (1.01 ms, goal not executed). The measured
+  2026-12-03 mount/footprint is applied and the TF check reports exactly
+  (-0.225, 0.200, -0.980); nothing moved.
   Evidence: [evidence/20261203_orin_static/README.md](evidence/20261203_orin_static/README.md).
-- **Motion unverified.** No base or arm motion; no accuracy claim. The LiDAR
-  mount and footprint are still placeholders, and the driver/Nav2 packages live
-  in the target container/Orin.
+- **Collision monitor is not usable yet (2026-12-03):** with the measured mount
+  the M10 is self-occluded, so `collision_monitor` reports `STOP (footprint)`
+  with no obstacle (194/827 points in the body sectors). Relocate the sensor or
+  mask the self sectors first.
+- **Motion unverified.** No base or arm motion; no accuracy claim. Chassis
+  height, wheelbase/track/wheel diameter and the arm overhang remain
+  unmeasured, and the driver/Nav2 packages live on the target Orin.
 - Evidence:
   [evidence/20261125_static_bringup/README.md](evidence/20261125_static_bringup/README.md),
   [evidence/20261203_orin_static/README.md](evidence/20261203_orin_static/README.md).
