@@ -9,6 +9,10 @@
 > partially verified on the Pi 5 (2026-11-25) and Orin (2026-12-03); motion has
 > not started, and collision_monitor is blocked by sensor self-occlusion.
 
+## Contract status (2026-12-07)
+
+Main still pins `jcheng-interfaces` v0.8.0 in [capability.yaml](capability.yaml) and declares `intent_source`. The v0.9.0 changelog note from [#13](https://github.com/JCHENG-Robotics/jcheng-mobile/pull/13) did not change the manifest or its contract hash. A verified manifest migration remains open.
+
 ## Current state
 
 | Item | State | Evidence |
