@@ -59,7 +59,7 @@ Jazzy-only.
 
 ### Changed
 
-- Interface pin moved to `jcheng-interfaces` v0.9.0 (`>=0.9,<0.10`, `sha256:e2688e93…`); the capability class is reclassified from `motion_source` to `intent_source`, matching the accepted v0.9 contract. Offline only.
+- Contract migration status (2026-12-07): Main still pins `jcheng-interfaces` v0.8.0 in [capability.yaml](capability.yaml) and declares `intent_source`. The v0.9.0 changelog note from [#13](https://github.com/JCHENG-Robotics/jcheng-mobile/pull/13) did not change the manifest or its contract hash.
 - Moved the capability pin to `jcheng-interfaces` `>=0.3,<0.4` with contract
   hash `sha256:8bc92d…` (2026-11-29). `safety.class` stays `motion_source`
   because the tagged v0.3.0 `capability-manifest.v1` schema has no

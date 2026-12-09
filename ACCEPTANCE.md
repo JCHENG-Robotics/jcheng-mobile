@@ -13,6 +13,10 @@
 > The capability is **not accepted for deployment**: motion, accuracy, lease and
 > e-stop gates are unverified. No motion command was sent.
 
+## Contract status (2026-12-07)
+
+Main still pins `jcheng-interfaces` v0.8.0 in [capability.yaml](capability.yaml) and declares `intent_source`. The v0.9.0 changelog note from [#13](https://github.com/JCHENG-Robotics/jcheng-mobile/pull/13) did not change the manifest or its contract hash. The static bring-up and unverified motion status are unchanged.
+
 ## 1. Gates
 
 | Gate | Command | Level | Result | Evidence |

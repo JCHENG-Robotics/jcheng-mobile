@@ -12,6 +12,10 @@
 > intent. It does **not** open devices, drive motors, or fabricate odometry.
 > English canonical; the Chinese README is a translation.
 
+## Contract status (2026-12-07)
+
+Main still pins `jcheng-interfaces` v0.8.0 in [capability.yaml](capability.yaml) and declares `intent_source`. The v0.9.0 changelog note from [#13](https://github.com/JCHENG-Robotics/jcheng-mobile/pull/13) did not change the manifest or its contract hash.
+
 ## Scope and boundary
 
 | Item | This repository |
