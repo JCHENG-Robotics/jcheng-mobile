@@ -17,6 +17,15 @@
 
 Main still pins `jcheng-interfaces` v0.8.0 in [capability.yaml](capability.yaml) and declares `intent_source`. The v0.9.0 changelog note from [#13](https://github.com/JCHENG-Robotics/jcheng-mobile/pull/13) did not change the manifest or its contract hash. The static bring-up and unverified motion status are unchanged.
 
+## Progress through 2026-12-10
+
+No code, manifest or evidence change after the 2026-12-09 docs-sync merge. The
+gates re-ran on 2026-12-10: contract/no-hardware/launch/intent tests are **51
+passed**; no ROS build or hardware run was repeated. The manifest still pins
+v0.8.0, so the v0.9.0 migration remains open. Motion, navigation, odometry
+accuracy and drift stay **unverified**, and `collision_monitor` stays unusable
+due to M10 self-occlusion. No claim is promoted to hardware.
+
 ## 1. Gates
 
 | Gate | Command | Level | Result | Evidence |
