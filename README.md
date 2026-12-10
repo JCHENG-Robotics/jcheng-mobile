@@ -16,6 +16,18 @@
 
 Main still pins `jcheng-interfaces` v0.8.0 in [capability.yaml](capability.yaml) and declares `intent_source`. The v0.9.0 changelog note from [#13](https://github.com/JCHENG-Robotics/jcheng-mobile/pull/13) did not change the manifest or its contract hash.
 
+## Progress through 2026-12-10
+
+No code changed after the 2026-12-09 merge of the 2026-12-07 docs sync
+(`589527b`). #13 is titled as a v0.9.0 migration but only edited `CHANGELOG.md`;
+`capability.yaml` still declares `interfaces: ">=0.8,<0.9"` with contract hash
+`sha256:bbaf1edc…`, so the manifest migration remains **open** and no 0.9.0
+claim is carried forward. The offline suite is 51 passed (local run 2026-12-10,
+unchanged). Motion, navigation, odometry accuracy and drift remain
+**unverified**: the only hardware evidence is the static Pi 5 (2026-11-25) and
+Orin (2026-12-03) bring-up, and `collision_monitor` is still unusable because
+the M10 mount is self-occluded.
+
 ## Scope and boundary
 
 | Item | This repository |

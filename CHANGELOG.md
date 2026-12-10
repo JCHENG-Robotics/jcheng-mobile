@@ -59,6 +59,12 @@ Jazzy-only.
 
 ### Changed
 
+- Documentation sync (2026-12-10): no code change after the 2026-12-09 docs-sync
+  merge. The manifest still pins `jcheng-interfaces` v0.8.0; #13 only edited
+  this changelog, so the v0.9.0 migration stays open. Offline suite: 51 passed
+  (2026-12-10). Motion, navigation, odometry accuracy and drift stay
+  unverified; no claim is promoted.
+
 - Contract migration status (2026-12-07): Main still pins `jcheng-interfaces` v0.8.0 in [capability.yaml](capability.yaml) and declares `intent_source`. The v0.9.0 changelog note from [#13](https://github.com/JCHENG-Robotics/jcheng-mobile/pull/13) did not change the manifest or its contract hash.
 - Moved the capability pin to `jcheng-interfaces` `>=0.3,<0.4` with contract
   hash `sha256:8bc92d…` (2026-11-29). `safety.class` stays `motion_source`
